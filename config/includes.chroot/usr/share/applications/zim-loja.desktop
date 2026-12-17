@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Loja ZIM
+Comment=Instalar programas escolhidos a dedo, sem terminal e sem medo
+Exec=/usr/local/bin/zim-loja
+Icon=/usr/share/icons/zim/loja.svg
+Terminal=false
+Categories=System;PackageManager;
+Keywords=loja;aplicativos;instalar;programas;store;

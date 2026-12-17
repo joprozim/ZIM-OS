@@ -28,6 +28,7 @@ launcher_padding = 4 2 4
 launcher_background_id = 0
 launcher_icon_size = 28
 launcher_item_app = /usr/share/applications/zim-menu.desktop
+launcher_item_app = /usr/share/applications/zim-loja.desktop
 launcher_item_app = /usr/share/applications/zim-firefox.desktop
 launcher_item_app = /usr/share/applications/zim-arquivos.desktop
 launcher_item_app = /usr/share/applications/zim-terminal.desktop

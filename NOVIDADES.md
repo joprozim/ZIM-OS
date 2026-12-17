@@ -10,6 +10,40 @@ quiser, aperta **Depois** e nada muda no seu computador.
 > com o dono do projeto. Se você achar algum problema, avise a gente
 > para arrumarmos.
 
+## Versão 2.0 — Loja ZIM e atalhos iguais aos do Windows
+
+### O que chegou
+
+- **Loja ZIM**, a lojinha de aplicativos do ZIM OS: uma lista
+  escolhida a dedo, em português, com botão **Instalar**. Tem abas
+  **Recomendados**, **Gamer**, **Conversa**, **Criação**,
+  **Emuladores** e **Utilidades**: Steam, Lutris, Heroic, Discord,
+  OBS, editores, emuladores e mais.
+- A loja é só a lista: **nada vem baixado na ISO**, que continua
+  leve. Só baixa o que você escolher, dos repositórios oficiais do
+  Debian. Quando o programa não existe no Debian (Discord, Heroic,
+  VS Code), ela baixa do **site oficial** dele e avisa isso.
+- Antes de baixar, a loja mostra o **tamanho** e pede confirmação.
+  A instalação abre num terminal mostrando o progresso, sem
+  esconder nada. Programa já instalado ganha botão **Desinstalar**,
+  sem apagar suas configurações e arquivos.
+- A Loja ZIM fica no menu iniciar, na barrinha de baixo e na área
+  de trabalho (atalho: **Super+I**).
+- **Atalhos iguais aos do Windows**, para quem vem de lá não
+  estranhar: tecla **Windows** abre o menu iniciar, **Alt+Tab**
+  troca de janela, **Alt+F4** fecha a janela, **Super+D** mostra a
+  área de trabalho, **Super+L** bloqueia a tela, **Super+E** abre
+  os arquivos, **Super+R** executa comando, **Ctrl+Shift+Esc** abre
+  a Saúde do PC e **Print Screen** salva uma captura de tela em
+  Imagens/Capturas.
+
+### Melhorias
+
+- Antes, Super+D abria a lista de aplicativos; agora ele mostra a
+  área de trabalho, igual ao Windows. O menu iniciar abre na tecla
+  Windows sozinha.
+- A tela de boas-vindas agora ensina os atalhos principais.
+
 ## Versão 1.9 — Ver o log durante a instalação
 
 ### O que chegou

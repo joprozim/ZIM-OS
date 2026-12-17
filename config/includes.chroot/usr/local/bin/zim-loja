@@ -1,0 +1,387 @@
+#!/usr/bin/env python3
+# Loja ZIM: a lojinha de aplicativos do ZIM OS.
+# Lista curada em portugues, com abas. Nada vem baixado na ISO:
+# so baixa o que a pessoa escolher, dos repositorios oficiais do
+# Debian quando o programa existe la; quando nao existe (Discord,
+# Heroic, VS Code), baixa do site oficial do programa, sempre com
+# confirmacao e mostrando o tamanho antes.
+import os
+import subprocess
+import sys
+
+ABAS = ["Recomendados", "Gamer", "Conversa", "Criacao", "Emuladores", "Utilidades"]
+ABAS_TITULO = {
+    "Recomendados": "Recomendados",
+    "Gamer": "Gamer",
+    "Conversa": "Conversa",
+    "Criacao": "Criação",
+    "Emuladores": "Emuladores",
+    "Utilidades": "Utilidades",
+}
+
+# tipo: "apt" (pacotes oficiais do Debian) ou "deb" (site oficial)
+CATALOGO = [
+    {"id": "steam", "nome": "Steam", "abas": ["Recomendados", "Gamer"],
+     "desc": "A maior loja de jogos de PC. Com o Proton, muitos jogos de Windows rodam no ZIM OS.",
+     "tipo": "apt", "pacotes": ["steam-installer"], "alternativa": ["steam"],
+     "verificar": ["steam-installer", "steam-launcher"]},
+    {"id": "lutris", "nome": "Lutris", "abas": ["Gamer"],
+     "desc": "Organiza e instala jogos de varias lojas e emuladores num lugar so.",
+     "tipo": "apt", "pacotes": ["lutris"], "verificar": ["lutris"]},
+    {"id": "heroic", "nome": "Heroic", "abas": ["Gamer"],
+     "desc": "Jogos da Epic Games e da GOG no Linux, sem precisar do programa oficial pesado.",
+     "tipo": "deb", "pacotes": ["heroic"], "verificar": ["heroic"],
+     "url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest/download/heroic_amd64.deb",
+     "tamanho": "download oficial de aprox. 80 MB"},
+    {"id": "discord", "nome": "Discord", "abas": ["Recomendados", "Gamer", "Conversa"],
+     "desc": "Conversar por voz e texto com os amigos enquanto joga. Baixa do site oficial do Discord.",
+     "tipo": "deb", "pacotes": ["discord"], "verificar": ["discord"],
+     "url": "https://discord.com/api/download?platform=linux&format=deb",
+     "tamanho": "download oficial de aprox. 90 MB"},
+    {"id": "obs", "nome": "OBS Studio", "abas": ["Recomendados", "Gamer", "Criacao"],
+     "desc": "Gravar a tela e fazer live (YouTube, Twitch) com cenas e webcam.",
+     "tipo": "apt", "pacotes": ["obs-studio"], "verificar": ["obs-studio"]},
+    {"id": "mangohud", "nome": "MangoHud (ver FPS)", "abas": ["Gamer"],
+     "desc": "Mostra o FPS dentro do jogo com Shift+F12. Ja vem no ZIM OS.",
+     "tipo": "apt", "pacotes": ["mangohud"], "verificar": ["mangohud"]},
+    {"id": "telegram", "nome": "Telegram", "abas": ["Conversa"],
+     "desc": "Mensagens, grupos e canais, sincronizado com o celular.",
+     "tipo": "apt", "pacotes": ["telegram-desktop"], "verificar": ["telegram-desktop"]},
+    {"id": "thunderbird", "nome": "Thunderbird (e-mail)", "abas": ["Conversa", "Utilidades"],
+     "desc": "Ler e responder e-mails num programa so, sem abrir o navegador.",
+     "tipo": "apt", "pacotes": ["thunderbird"], "verificar": ["thunderbird"]},
+    {"id": "nheko", "nome": "Nheko (Matrix)", "abas": ["Conversa"],
+     "desc": "Conversa livre e aberta (Matrix), alternativa leve aos mensageiros fechados.",
+     "tipo": "apt", "pacotes": ["nheko"], "verificar": ["nheko"]},
+    {"id": "gimp", "nome": "GIMP", "abas": ["Criacao"],
+     "desc": "Editar fotos e fazer artes, tipo um Photoshop gratuito.",
+     "tipo": "apt", "pacotes": ["gimp"], "verificar": ["gimp"]},
+    {"id": "inkscape", "nome": "Inkscape", "abas": ["Criacao"],
+     "desc": "Desenho vetorial: logos, icones e artes que nao perdem qualidade.",
+     "tipo": "apt", "pacotes": ["inkscape"], "verificar": ["inkscape"]},
+    {"id": "audacity", "nome": "Audacity", "abas": ["Criacao"],
+     "desc": "Gravar e editar audio: voz, podcast e musica.",
+     "tipo": "apt", "pacotes": ["audacity"], "verificar": ["audacity"]},
+    {"id": "kdenlive", "nome": "Kdenlive", "abas": ["Criacao"],
+     "desc": "Editar videos para o YouTube com cortes, texto e efeitos.",
+     "tipo": "apt", "pacotes": ["kdenlive"], "verificar": ["kdenlive"]},
+    {"id": "code", "nome": "VS Code", "abas": ["Criacao"],
+     "desc": "Editor de codigo da Microsoft, baixa do site oficial. Para programar.",
+     "tipo": "deb", "pacotes": ["code"], "verificar": ["code"],
+     "url": "https://code.visualstudio.com/sha/download?build=stable&os=linux-deb-x64",
+     "tamanho": "download oficial de aprox. 100 MB"},
+    {"id": "geany", "nome": "Geany (editor leve)", "abas": ["Criacao", "Utilidades"],
+     "desc": "Editor de codigo e texto bem leve, otimo para computador fraco.",
+     "tipo": "apt", "pacotes": ["geany"], "verificar": ["geany"]},
+    {"id": "retroarch", "nome": "RetroArch", "abas": ["Emuladores", "Recomendados"],
+     "desc": "Varios emuladores de consoles antigos num programa so, com cara de videogame.",
+     "tipo": "apt", "pacotes": ["retroarch"], "verificar": ["retroarch"]},
+    {"id": "dolphin", "nome": "Dolphin", "abas": ["Emuladores"],
+     "desc": "Emulador de GameCube e Wii. Precisa de um PC um pouco mais forte.",
+     "tipo": "apt", "pacotes": ["dolphin-emu"], "verificar": ["dolphin-emu"]},
+    {"id": "mednafen", "nome": "Mednafen", "abas": ["Emuladores"],
+     "desc": "Emulador leve de varios consoles antigos (PS1, Mega Drive, NES e mais).",
+     "tipo": "apt", "pacotes": ["mednafen"], "verificar": ["mednafen"]},
+    {"id": "mgba", "nome": "mGBA", "abas": ["Emuladores"],
+     "desc": "Emulador de Game Boy e Game Boy Advance, leve e preciso.",
+     "tipo": "apt", "pacotes": ["mgba-qt"], "verificar": ["mgba-qt"]},
+    {"id": "chromium", "nome": "Chromium", "abas": ["Utilidades"],
+     "desc": "Navegador aberto no qual o Chrome e baseado. O Firefox ja vem no ZIM OS.",
+     "tipo": "apt", "pacotes": ["chromium"], "verificar": ["chromium"]},
+    {"id": "vlc", "nome": "VLC", "abas": ["Recomendados", "Utilidades"],
+     "desc": "Toca praticamente qualquer video e musica que voce tiver.",
+     "tipo": "apt", "pacotes": ["vlc"], "verificar": ["vlc"]},
+    {"id": "libreoffice", "nome": "LibreOffice", "abas": ["Utilidades"],
+     "desc": "Documentos, planilhas e apresentacoes, compativel com arquivos do Office.",
+     "tipo": "apt", "pacotes": ["libreoffice"], "verificar": ["libreoffice"]},
+    {"id": "qbittorrent", "nome": "qBittorrent", "abas": ["Utilidades"],
+     "desc": "Baixar arquivos por torrent, sem propaganda.",
+     "tipo": "apt", "pacotes": ["qbittorrent"], "verificar": ["qbittorrent"]},
+    {"id": "keepassxc", "nome": "KeePassXC", "abas": ["Utilidades"],
+     "desc": "Guardar suas senhas num cofre protegido por uma senha mestra.",
+     "tipo": "apt", "pacotes": ["keepassxc"], "verificar": ["keepassxc"]},
+    {"id": "bleachbit", "nome": "BleachBit", "abas": ["Utilidades"],
+     "desc": "Limpar arquivos temporarios e liberar espaco no disco.",
+     "tipo": "apt", "pacotes": ["bleachbit"], "verificar": ["bleachbit"]},
+    {"id": "timeshift", "nome": "Timeshift", "abas": ["Utilidades"],
+     "desc": "Pontos de restauracao do sistema, para voltar atras se algo der errado.",
+     "tipo": "apt", "pacotes": ["timeshift"], "verificar": ["timeshift"]},
+]
+
+
+def por_id(app_id):
+    for app in CATALOGO:
+        if app["id"] == app_id:
+            return app
+    return None
+
+
+def esta_instalado(app):
+    for pacote in app.get("verificar", app["pacotes"]):
+        r = subprocess.run(
+            ["dpkg-query", "-W", "-f=${Status}", pacote],
+            capture_output=True, text=True)
+        if "install ok installed" in r.stdout:
+            return True
+    return False
+
+
+def tamanho_texto(app):
+    """Tamanho antes de baixar, quando da para saber sem baixar."""
+    if app["tipo"] == "deb":
+        return app.get("tamanho", "download do site oficial")
+    pacote = app["pacotes"][0]
+    r = subprocess.run(["apt-cache", "show", pacote],
+                       capture_output=True, text=True)
+    baixar = instalado = None
+    for linha in r.stdout.splitlines():
+        if linha.startswith("Size:") and baixar is None:
+            baixar = int(linha.split()[1])
+        if linha.startswith("Installed-Size:") and instalado is None:
+            instalado = int(linha.split()[1]) * 1024
+    if baixar is None:
+        return "o tamanho aparece na confirmacao, antes de baixar"
+    texto = "baixar aprox. %.0f MB" % max(1, baixar / 1048576)
+    if instalado:
+        texto += ", ocupa aprox. %.0f MB instalado" % max(1, instalado / 1048576)
+    return texto
+
+
+def fonte_texto(app):
+    if app["tipo"] == "deb":
+        return "Fonte: site oficial do programa (ele nao existe nos repositorios do Debian)."
+    return "Fonte: repositorios oficiais do Debian."
+
+
+def confirmar(pergunta):
+    try:
+        return input(pergunta + " [s/N] ").strip().lower() in ("s", "sim")
+    except EOFError:
+        return False
+
+
+def rodar(cmd):
+    print("+", " ".join(cmd))
+    return subprocess.run(cmd).returncode
+
+
+def instalar_terminal(app):
+    print("=== Loja ZIM: instalar %s ===" % app["nome"])
+    print(app["desc"])
+    print(fonte_texto(app))
+    if esta_instalado(app):
+        print("Ja esta instalado. Nada para fazer.")
+        return 0
+    if rodar(["sudo", "apt-get", "update"]) != 0:
+        print("Nao consegui atualizar a lista de programas. Confira a internet.")
+        return 1
+    if app["tipo"] == "deb":
+        destino = "/tmp/zim-loja-%s.deb" % app["id"]
+        print("Tamanho: %s." % tamanho_texto(app))
+        if not confirmar("Baixar e instalar o %s agora?" % app["nome"]):
+            print("Cancelado. Nada foi baixado.")
+            return 0
+        if rodar(["wget", "-O", destino, app["url"]]) != 0:
+            print("O download falhou. Confira a internet e tente de novo.")
+            return 1
+        codigo = rodar(["sudo", "apt-get", "install", "-y", destino])
+    else:
+        # Mostra o que vai baixar e quanto, antes de baixar de verdade.
+        print("Conferindo o tamanho antes de baixar...")
+        subprocess.run(["apt-get", "install", "--dry-run"] + app["pacotes"])
+        if not confirmar("Baixar e instalar o %s agora?" % app["nome"]):
+            print("Cancelado. Nada foi baixado.")
+            return 0
+        codigo = rodar(["sudo", "apt-get", "install", "-y"] + app["pacotes"])
+        if codigo != 0 and app.get("alternativa"):
+            print("Tentando o pacote alternativo...")
+            codigo = rodar(["sudo", "apt-get", "install", "-y"] + app["alternativa"])
+    if codigo == 0:
+        print("Pronto! O %s foi instalado e ja aparece no menu." % app["nome"])
+    else:
+        print("Algo deu errado na instalacao. Veja as linhas acima.")
+    return codigo
+
+
+def remover_terminal(app):
+    print("=== Loja ZIM: desinstalar %s ===" % app["nome"])
+    print("Suas configuracoes e arquivos pessoais nao sao apagados.")
+    if not esta_instalado(app):
+        print("Ele nao esta instalado.")
+        return 0
+    if not confirmar("Desinstalar o %s?" % app["nome"]):
+        print("Cancelado. Nada foi removido.")
+        return 0
+    codigo = rodar(["sudo", "apt-get", "remove", "-y"] + app["pacotes"])
+    if codigo == 0:
+        print("Pronto, o %s foi desinstalado." % app["nome"])
+    return codigo
+
+
+def autoteste():
+    ids = [a["id"] for a in CATALOGO]
+    assert len(ids) == len(set(ids)), "id repetido na loja"
+    for app in CATALOGO:
+        assert app["nome"] and app["desc"] and app["pacotes"]
+        assert app["abas"] and all(a in ABAS for a in app["abas"]), app["id"]
+        if app["tipo"] == "deb":
+            assert app["url"].startswith("https://"), app["id"]
+        else:
+            assert app["tipo"] == "apt", app["id"]
+    for aba in ABAS:
+        assert any(aba in a["abas"] for a in CATALOGO), "aba vazia: " + aba
+    print("autoteste da Loja ZIM OK:", len(CATALOGO), "aplicativos em", len(ABAS), "abas")
+    return 0
+
+
+def abrir_janela():
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk
+
+    css = b"""
+    window { background-color: #101522; }
+    label { color: #dce6f5; }
+    .titulo { font-size: 20px; font-weight: bold; color: #35d9ff; }
+    .subtitulo { color: #8d9bb2; }
+    .cartao { background-color: #172438; border: 1px solid #263449;
+              border-radius: 10px; padding: 10px; }
+    .nome { font-size: 15px; font-weight: bold; color: #f2f6ff; }
+    .desc { color: #aebdd4; }
+    .info { color: #8d9bb2; font-size: 11px; }
+    button.instalar { background-color: #0e3a4a; color: #35d9ff;
+                      border: 1px solid #35d9ff; border-radius: 8px;
+                      padding: 6px 14px; font-weight: bold; }
+    button.remover { background-color: #2a1a22; color: #ff9db0;
+                     border: 1px solid #6b3448; border-radius: 8px;
+                     padding: 6px 14px; }
+    notebook tab { background-color: #101522; color: #dce6f5; padding: 8px 14px; }
+    notebook tab:checked { color: #35d9ff; }
+    """
+    provedor = Gtk.CssProvider()
+    provedor.load_from_data(css)
+    Gtk.StyleContext.add_provider_for_screen(
+        Gtk.Window().get_screen(), provedor,
+        Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    janela = Gtk.Window(title="Loja ZIM")
+    janela.set_default_size(760, 560)
+    janela.connect("destroy", Gtk.main_quit)
+
+    caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+    caixa.set_border_width(14)
+    janela.add(caixa)
+
+    titulo = Gtk.Label(label="Loja ZIM", xalign=0)
+    titulo.get_style_context().add_class("titulo")
+    caixa.pack_start(titulo, False, False, 0)
+    sub = Gtk.Label(
+        label="Programas escolhidos a dedo, em português. Só baixa o que você escolher — "
+              "a ISO continua leve. Antes de baixar, a loja mostra o tamanho.",
+        xalign=0, wrap=True)
+    sub.get_style_context().add_class("subtitulo")
+    caixa.pack_start(sub, False, False, 0)
+
+    abas = Gtk.Notebook()
+    caixa.pack_start(abas, True, True, 0)
+
+    def acao(app, comando):
+        instalado = esta_instalado(app)
+        if comando == "instalar" and instalado:
+            texto = "O %s já está instalado." % app["nome"]
+        elif comando == "instalar":
+            texto = ("Instalar o %s?\n\nTamanho: %s.\n%s\n\n"
+                     "Vai abrir um terminal mostrando o download e a instalação. "
+                     "Lá você confirma de novo antes de baixar."
+                     % (app["nome"], tamanho_texto(app), fonte_texto(app)))
+        else:
+            texto = ("Desinstalar o %s?\n\nSuas configurações e arquivos "
+                     "pessoais não são apagados." % app["nome"])
+        dialogo = Gtk.MessageDialog(
+            transient_for=janela, modal=True,
+            message_type=Gtk.MessageType.QUESTION,
+            buttons=Gtk.ButtonsType.OK_CANCEL, text=texto)
+        resposta = dialogo.run()
+        dialogo.destroy()
+        if resposta != Gtk.ResponseType.OK:
+            return
+        if comando == "instalar" and instalado:
+            return
+        eu = os.path.abspath(__file__)
+        subprocess.Popen(["xfce4-terminal", "-e",
+                          "%s %s %s" % (eu, comando, app["id"])])
+
+    for aba in ABAS:
+        rolagem = Gtk.ScrolledWindow()
+        rolagem.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        lista = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        lista.set_border_width(10)
+        rolagem.add(lista)
+        for app in CATALOGO:
+            if aba not in app["abas"]:
+                continue
+            cartao = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+            cartao.get_style_context().add_class("cartao")
+            textos = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+            nome = Gtk.Label(label=app["nome"], xalign=0)
+            nome.get_style_context().add_class("nome")
+            desc = Gtk.Label(label=app["desc"], xalign=0, wrap=True)
+            desc.get_style_context().add_class("desc")
+            info = Gtk.Label(label="%s · %s" % (tamanho_texto(app), fonte_texto(app)),
+                             xalign=0, wrap=True)
+            info.get_style_context().add_class("info")
+            textos.pack_start(nome, False, False, 0)
+            textos.pack_start(desc, False, False, 0)
+            textos.pack_start(info, False, False, 0)
+            cartao.pack_start(textos, True, True, 0)
+            botoes = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            if esta_instalado(app):
+                rotulo = Gtk.Label(label="Já instalado ✔")
+                botoes.pack_start(rotulo, False, False, 0)
+                btn = Gtk.Button(label="Desinstalar")
+                btn.get_style_context().add_class("remover")
+                btn.connect("clicked", lambda _b, a=app: acao(a, "remover"))
+                botoes.pack_start(btn, False, False, 0)
+            else:
+                btn = Gtk.Button(label="Instalar")
+                btn.get_style_context().add_class("instalar")
+                btn.connect("clicked", lambda _b, a=app: acao(a, "instalar"))
+                botoes.pack_start(btn, False, False, 0)
+            cartao.pack_start(botoes, False, False, 0)
+            lista.pack_start(cartao, False, False, 0)
+        abas.append_page(rolagem, Gtk.Label(label=ABAS_TITULO[aba]))
+
+    janela.show_all()
+    Gtk.main()
+    return 0
+
+
+def main(argv):
+    if len(argv) >= 2 and argv[1] == "--autoteste":
+        return autoteste()
+    if len(argv) >= 3 and argv[1] in ("instalar", "remover"):
+        app = por_id(argv[2])
+        if app is None:
+            print("Aplicativo desconhecido na Loja ZIM:", argv[2])
+            return 2
+        codigo = instalar_terminal(app) if argv[1] == "instalar" else remover_terminal(app)
+        try:
+            input("Enter para fechar.")
+        except EOFError:
+            pass
+        return codigo
+    try:
+        return abrir_janela()
+    except Exception as erro:  # sem grafico: lista no terminal, sem travar
+        print("Loja ZIM (modo texto):", erro)
+        for aba in ABAS:
+            print("\n== %s ==" % ABAS_TITULO[aba])
+            for app in CATALOGO:
+                if aba in app["abas"]:
+                    print("- %s (%s): %s" % (app["nome"], app["id"], app["desc"]))
+        print("\nPara instalar: zim-loja instalar <nome-curto>")
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

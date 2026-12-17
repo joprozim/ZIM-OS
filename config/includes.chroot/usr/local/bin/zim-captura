@@ -1,0 +1,12 @@
+#!/bin/sh
+# Captura de tela do ZIM OS (tecla Print Screen, igual ao Windows).
+# Salva em ~/Imagens/Capturas com data e hora e avisa na tela.
+PASTA="$HOME/Imagens/Capturas"
+mkdir -p "$PASTA"
+ARQUIVO="$PASTA/captura-$(date +%Y-%m-%d-%H-%M-%S).png"
+if command -v scrot >/dev/null 2>&1 && scrot "$ARQUIVO" 2>/dev/null; then
+  notify-send "Captura de tela salva" "$ARQUIVO" 2>/dev/null || true
+else
+  notify-send "Captura de tela" "Nao consegui capturar a tela agora." 2>/dev/null || true
+  exit 1
+fi

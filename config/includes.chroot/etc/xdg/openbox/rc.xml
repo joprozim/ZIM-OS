@@ -1,12 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <openbox_config xmlns="http://openbox.org/3.4/rc">
   <keyboard>
-    <keybind key="W-d"><action name="Execute"><command>rofi -show drun</command></action></keybind>
-    <keybind key="W-r"><action name="Execute"><command>rofi -show run</command></action></keybind>
-    <keybind key="W-e"><action name="Execute"><command>pcmanfm</command></action></keybind>
-    <keybind key="W-Return"><action name="Execute"><command>xfce4-terminal</command></action></keybind>
+    <!-- Atalhos iguais aos do Windows, para quem vem de la nao estranhar -->
+    <!-- Tecla Windows (Super) sozinha: abre o menu iniciar -->
+    <keybind key="Super_L"><action name="Execute"><command>rofi -show drun -show-icons</command></action></keybind>
+    <keybind key="Super_R"><action name="Execute"><command>rofi -show drun -show-icons</command></action></keybind>
+    <!-- Alt+Tab: troca de janela (Shift volta) -->
+    <keybind key="A-Tab"><action name="NextWindow"><dialog>icons</dialog></action></keybind>
+    <keybind key="A-S-Tab"><action name="PreviousWindow"><dialog>icons</dialog></action></keybind>
+    <!-- Alt+F4: fecha a janela -->
+    <keybind key="A-F4"><action name="Close"/></keybind>
+    <!-- Super+D: mostra a area de trabalho -->
+    <keybind key="W-d"><action name="ToggleShowDesktop"/></keybind>
+    <!-- Super+L: bloqueia a tela -->
     <keybind key="W-l"><action name="Execute"><command>/usr/local/bin/zim-bloquear</command></action></keybind>
-    <keybind key="Print"><action name="Execute"><command>true</command></action></keybind>
+    <!-- Super+E: arquivos | Super+R: executar comando -->
+    <keybind key="W-e"><action name="Execute"><command>pcmanfm</command></action></keybind>
+    <keybind key="W-r"><action name="Execute"><command>rofi -show run</command></action></keybind>
+    <!-- Ctrl+Shift+Esc: monitor de tarefas (Saude do PC) -->
+    <keybind key="C-S-Escape"><action name="Execute"><command>/usr/local/bin/zim-saude</command></action></keybind>
+    <!-- Print Screen: captura de tela salva em Imagens/Capturas -->
+    <keybind key="Print"><action name="Execute"><command>/usr/local/bin/zim-captura</command></action></keybind>
+    <!-- Extras do ZIM OS -->
+    <keybind key="W-i"><action name="Execute"><command>/usr/local/bin/zim-loja</command></action></keybind>
+    <keybind key="W-Return"><action name="Execute"><command>xfce4-terminal</command></action></keybind>
+    <keybind key="C-A-t"><action name="Execute"><command>xfce4-terminal</command></action></keybind>
   </keyboard>
   <mouse>
     <context name="Root"><mousebind button="Right" action="Press"><action name="ShowMenu"><menu>root-menu</menu></action></mousebind></context>

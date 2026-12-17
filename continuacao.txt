@@ -305,3 +305,40 @@ novo esconde. Transparencia para quem esta instalando.
     marcadores) OK; dry-run do instalador com stubs OK. Sem disco
     real, sem tela grafica aqui.
 [ ] Compilacao no GitHub e teste real no VirtualBox (aguardando).
+
+ATUALIZACAO 2026-12-17 (versao 2.0 - Loja ZIM + atalhos do Windows)
+------------------------------------------------------------
+Pedido do Noob: a lojinha de aplicativos que faltava, com abas
+(recomendada, gamer etc.), acessivel pelo menu da tecla Windows, e
+atalhos iguais aos do Windows (Alt+Tab, tecla Windows abre o menu).
+[x] Novo zim-loja (GTK leve via python3-gi, tema escuro ciano):
+    "Loja ZIM" (nome curto em portugues, facil de falar e achar).
+    26 aplicativos curados em 6 abas: Recomendados, Gamer, Conversa,
+    Criacao, Emuladores, Utilidades. Steam/Lutris/OBS/editores/
+    emuladores via pacotes oficiais do Debian (contrib/non-free ja
+    ligados); Discord/Heroic/VS Code nao existem no Debian: .deb do
+    site oficial, com aviso honesto na tela. Tamanho antes de baixar
+    (apt-cache; externo aprox.), confirmacao na janela e de novo no
+    terminal (dry-run mostra o que baixa), progresso visivel no
+    terminal, Desinstalar sem apagar configuracoes. ISO leve: a loja
+    e so a lista/interface. Sem grafico, lista em modo texto.
+[x] Loja no menu iniciar (rofi + menu Openbox), icone na barrinha
+    (tint2) e na area de trabalho (skel/Desktop), icone loja.svg.
+[x] Atalhos iguais aos do Windows no rc.xml: Super sozinha abre o
+    menu iniciar, Alt+Tab/Alt+Shift+Tab troca janela, Alt+F4 fecha,
+    Super+D area de trabalho (antes abria aplicativos; mudou para
+    igual ao Windows), Super+L bloquear, Super+E arquivos, Super+R
+    executar, Ctrl+Shift+Esc Saude do PC, Print Screen captura
+    (novo zim-captura + pacote leve scrot, salva em
+    ~/Imagens/Capturas e avisa). Extras: Super+I loja,
+    Super+Enter/Ctrl+Alt+T terminal.
+[x] Boas-vindas ensina atalhos e loja. NOVIDADES.md 2.0 (raiz e
+    /usr/share/zim-os), README com secao da loja + tabela de atalhos
+    e logo oficial de volta no topo (assets/logo.svg ja existia no
+    GitHub; pushes anteriores tinham sobrescrito o README bonito).
+    Versao 2.0 (VERSION e /usr/share/zim-os/version).
+[x] Teste: py_compile + --autoteste OK (26 apps, 6 abas); simulacao
+    com stubs instalar vlc/discord cancelando (nada baixa), id
+    desconhecido retorna 2; sh -n captura/boas-vindas OK; XML do
+    Openbox OK. Sem instalar pacote pesado aqui, sem tela grafica.
+[ ] Compilacao no GitHub e teste real no VirtualBox (aguardando).

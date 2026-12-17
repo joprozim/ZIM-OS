@@ -1,6 +1,8 @@
+<p align="center"><img src="assets/logo.svg" alt="ZIM OS Gaming" width="420"></p>
+
 # ZIM OS
 
-**Uma distribuição Linux gamer, leve e prática, baseada em Debian.**
+**Um Linux gamer leve, feito para computador fraco rodar liso.**
 
 O ZIM OS é uma distribuição própria construída a partir do Debian 13 (Trixie). A base Debian fornece os pacotes e a infraestrutura; a ISO do ZIM OS inicializa diretamente no seu próprio sistema live, com identidade visual, sessão gráfica e configurações próprias. Não é um tema ou aplicativo instalado por cima de outro Linux.
 
@@ -28,7 +30,7 @@ O ZIM OS é uma distribuição própria construída a partir do Debian 13 (Trixi
 - Wallpaper vetorial próprio em `/usr/share/backgrounds/zim-os/zim-gaming.svg`.
 - Tema Rofi escuro/neon para busca de aplicativos, comandos e janelas.
 - Sessão LightDM chamada **ZIM OS Gaming**, iniciando Openbox.
-- Atalhos: Super+D (aplicativos), Super+R (comandos), Super+E (arquivos) e Super+Enter (terminal).
+- Atalhos iguais aos do Windows (veja a lista completa abaixo).
 - Inicialização do wallpaper, compositor, painel e indicador de rede.
 - Pacotes de firmware declarados explicitamente na lista do sistema.
 
@@ -221,6 +223,44 @@ testado numa instalação real.
 
 A ISO também tem **Reparar meu ZIM OS**: conserta a inicialização,
 confere o disco e recupera arquivos para um pendrive, sem formatar.
+
+> O ZIM OS foi criado com ajuda de inteligência artificial (IA),
+> junto com o dono do projeto.
+
+## Loja ZIM e atalhos iguais aos do Windows (2.0)
+
+A **Loja ZIM** é a lojinha de aplicativos do ZIM OS: lista curada em
+português, com botão **Instalar** e abas **Recomendados**, **Gamer**,
+**Conversa**, **Criação**, **Emuladores** e **Utilidades** (Steam,
+Lutris, Heroic, Discord, OBS, editores, emuladores e mais). Ela fica
+no menu iniciar, na barrinha e na área de trabalho.
+
+- A loja é só a lista/interface: nada vem baixado na ISO, que continua
+  leve. Só baixa o que a pessoa escolher.
+- Programas que existem no Debian vêm dos repositórios oficiais.
+  Discord, Heroic e VS Code não existem no Debian: baixam do site
+  oficial de cada um, e a loja avisa isso antes.
+- Antes de baixar, a loja mostra o tamanho e pede confirmação; a
+  instalação aparece num terminal, com o progresso à vista.
+- Programa já instalado mostra **Desinstalar**, sem apagar
+  configurações e arquivos pessoais.
+
+Atalhos iguais aos do Windows, para quem vem de lá não estranhar:
+
+| Atalho | O que faz |
+|---|---|
+| Tecla Windows (Super) | Abre o menu iniciar |
+| Alt+Tab | Troca de janela (Alt+Shift+Tab volta) |
+| Alt+F4 | Fecha a janela |
+| Super+D | Mostra a área de trabalho |
+| Super+L | Bloqueia a tela |
+| Super+E | Abre os arquivos |
+| Super+R | Executar comando |
+| Ctrl+Shift+Esc | Saúde do PC (monitor de tarefas) |
+| Print Screen | Captura de tela em Imagens/Capturas |
+| Super+I | Loja ZIM |
+| Super+Enter / Ctrl+Alt+T | Terminal |
+| Shift+F12 (no jogo) | Mostra o FPS (MangoHud) |
 
 > O ZIM OS foi criado com ajuda de inteligência artificial (IA),
 > junto com o dono do projeto.

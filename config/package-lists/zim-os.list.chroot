@@ -105,3 +105,7 @@ gzip
 ntfs-3g
 os-prober
 e2fsprogs
+
+# Loja ZIM + atalhos do Windows (Print Screen)
+# A loja e so a lista/interface: nada e baixado na ISO.
+scrot
