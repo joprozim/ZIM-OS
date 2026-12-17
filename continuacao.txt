@@ -33,7 +33,7 @@ NÃO FEZ / PRÓXIMAS ETAPAS
 [ ] Validar sintaxe e funcionamento de Rofi, Openbox, LightDM e wallpaper na ISO.
 [ ] Completar identidade visual com tema GTK, ícones e cursor consistentes.
 [x] Workflow GitHub Actions criado para compilar a ISO em ambiente Debian 13 amd64.\n[ ] Executar e concluir com sucesso a primeira compilação em Debian 13 amd64.
-[ ] Corrigir dependências ou erros apontados pelo live-build/Actions.
+[ ] Corrigir eventuais dependências ou novos erros apontados pelo live-build/Actions.
 [ ] Inicializar ISO em VM UEFI e BIOS.
 [ ] Verificar login, Openbox, painel, menu, terminal e arquivos.
 [ ] Testar rede, áudio PipeWire, Bluetooth opcional e vídeo.
@@ -61,4 +61,4 @@ ainda precisam de validação em execução.
 
 ÚLTIMA ATUALIZAÇÃO
 ------------------
-2026-12-16 — Workflow de compilação automática adicionado; ISO ainda pendente.
+2026-12-16 — Erro de permissão de mount identificado; workflow alterado para executar no runner Ubuntu sem container. Nova compilação pendente.
