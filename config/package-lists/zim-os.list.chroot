@@ -73,3 +73,5 @@ unzip
 # Bootloader da ISO (etapa binaria roda dentro do chroot)
 isolinux
 syslinux-common
+syslinux-utils
+genisoimage

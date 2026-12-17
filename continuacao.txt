@@ -124,3 +124,5 @@ ETAPA 2 (2026-12-17, apos teste da 1.0 no VirtualBox, ISO de 1,17 GB):
   manuais/docs/traducoes. Meta ~900 MB nesta etapa, depois 650 MB.
 - 4 papeis de parede SVG leves + trocador no menu.
 - Aguardando compilacao e teste; tamanho real so apos a ISO sair.
+- Compilacao #14 falhou exit 127: genisoimage/syslinux-utils removidos
+  eram necessarios na etapa binaria. Restaurados para a #15.
