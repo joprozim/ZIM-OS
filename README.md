@@ -64,7 +64,7 @@ O consumo real depende de drivers, GPU, serviços, memória compartilhada, naveg
 
 ### Compilação automática pelo GitHub Actions
 
-O repositório inclui o workflow `.github/workflows/build-iso.yml`. Na página do GitHub, abra **Actions**, selecione **Build ZIM OS ISO** e use **Run workflow** para iniciar manualmente. O workflow usa um ambiente Debian 13, instala `live-build`, executa a configuração e a compilação e, se tudo der certo, publica o arquivo ISO e o checksum como artefato por 7 dias. Commits em `auto/` ou `config/` também iniciam uma compilação.
+O repositório inclui o workflow `.github/workflows/build-iso.yml`. Na página do GitHub, abra **Actions**, selecione **Build ZIM OS ISO** e use **Run workflow** para iniciar manualmente. O workflow executa diretamente na máquina virtual Ubuntu do GitHub Actions (sem container Docker), instala `live-build` e `debootstrap`, e roda a configuração e a compilação com privilégios de administrador. Isso permite ao live-build montar `/proc` e `/dev/pts` durante a etapa chroot. Se tudo der certo, a ISO e o checksum são publicados como artefato por 7 dias. Commits em `auto/` ou `config/` também iniciam uma compilação.
 
 A presença do workflow não significa que a ISO já foi gerada: é necessário aguardar uma execução concluída com sucesso e conferir o artefato.
 
