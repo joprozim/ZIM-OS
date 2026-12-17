@@ -1,0 +1,5 @@
+#!/bin/sh
+# Pos-instalacao: roda no primeiro login do sistema instalado
+[ -f "$HOME/.zim-pos-instalacao" ] && exit 0
+touch "$HOME/.zim-pos-instalacao"
+( sleep 20; notify-send "ZIM OS" "Procurando atualizacoes..." 2>/dev/null; sudo -n apt update >/dev/null 2>&1 || true ) &

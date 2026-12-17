@@ -1,0 +1,6 @@
+#!/bin/sh
+CPU=$(top -bn1 | awk '/Cpu\(s\)/{print 100-$8"%"}')
+RAM=$(free -h | awk '/Mem:/{print $3" de "$2}')
+DISCO=$(df -h / | awk 'NR==2{print $3" de "$2" ("$5")"}')
+TEMP=$(sensors 2>/dev/null | grep -m1 -E 'Core 0|Tctl|temp1' || echo "temperatura nao disponivel nesta maquina")
+zenity --info --title="Saude do PC" --width=380 --text="Processador: $CPU\nMemoria RAM: $RAM\nDisco: $DISCO\n$TEMP" 2>/dev/null || { echo "CPU $CPU RAM $RAM Disco $DISCO $TEMP"; sleep 5; }

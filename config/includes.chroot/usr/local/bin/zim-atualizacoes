@@ -1,0 +1,8 @@
+#!/bin/sh
+# Aviso leve na barrinha: so conta, nao baixa nada sozinho
+CACHE="$HOME/.cache/zim-updates"; mkdir -p "$HOME/.cache"
+if [ ! -f "$CACHE" ] || [ $(( $(date +%s) - $(stat -c %Y "$CACHE") )) -gt 21600 ]; then
+  apt list --upgradable 2>/dev/null | grep -c upgradable > "$CACHE" || echo 0 > "$CACHE"
+fi
+N=$(cat "$CACHE" 2>/dev/null || echo 0)
+[ "$N" -gt 0 ] 2>/dev/null && echo "⬆ $N" || echo ""

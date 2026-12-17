@@ -8,6 +8,9 @@
 <separator/>
 <item label="Modo Jogo (ligar/desligar)"><action name="Execute"><command>/usr/local/bin/zim-modo-jogo</command></action></item>
 <item label="Aplicativos Windows (opcional)"><action name="Execute"><command>xfce4-terminal -e /usr/local/bin/zim-apps-windows</command></action></item>
+<item label="Steam, Lutris e Heroic (1 clique)"><action name="Execute"><command>xfce4-terminal -e /usr/local/bin/zim-jogos</command></action></item>
+<item label="Saude do PC"><action name="Execute"><command>/usr/local/bin/zim-saude</command></action></item>
+<item label="Bloquear tela"><action name="Execute"><command>/usr/local/bin/zim-bloquear</command></action></item>
 <item label="Papel de parede"><action name="Execute"><command>/usr/local/bin/zim-papel-de-parede</command></action></item>
 <item label="Instalar ZIM OS"><action name="Execute"><command>xfce4-terminal -e sudo /usr/local/bin/zim-instalar</command></action></item>
 <separator/>

@@ -88,3 +88,9 @@ plymouth
 plymouth-themes
 libnotify-bin
 librsvg2-bin
+
+# Etapa 4
+mangohud
+zenity
+light-locker
+lm-sensors

@@ -172,3 +172,18 @@ ao sincronizar o repositorio. Itens da etapa 3 implementados no codigo:
 Etapa 4 (depois): MangoHud, Proton/Steam, boas-vindas, tema, menu
 bonito, pos-instalacao, aviso de atualizacao, tela de bloqueio,
 saude do PC. Etapa 5: backup com 1 botao.
+
+ATUALIZACAO 2026-12-17 (etapa 4)
+---------------------------------
+Autorizada pelo Noob para testar tudo de uma vez. Implementado no codigo:
+[x] MangoHud (Shift+F12 mostra FPS) e ajustes Proton/Steam leves.
+[x] Steam, Lutris e Heroic com 1 clique no menu (so baixa se confirmar).
+[x] Tela de boas-vindas na primeira entrada, em portugues.
+[x] Tema proprio ZIM (GTK/Openbox escuro ciano, leve).
+[x] Menu com jogos, saude do PC e bloquear tela.
+[x] Pos-instalacao automatica leve no primeiro login instalado.
+[x] Aviso de atualizacao na barrinha (so conta, nao baixa sozinho).
+[x] Tela de bloqueio com senha (Super+L / menu).
+[x] Saude do PC num olhar (CPU, RAM, disco, temperatura se houver).
+[ ] Compilacao e teste no VirtualBox (aguardando).
+Etapa 5 (backup com 1 botao) NAO feita: aguardando autorizacao do Noob.

@@ -1,0 +1,12 @@
+window.active.title.bg: flat solid
+window.active.title.bg.color: #101522
+window.active.label.text.color: #35d9ff
+window.inactive.title.bg: flat solid
+window.inactive.title.bg.color: #0b0f1a
+window.inactive.label.text.color: #8d9bb2
+border.width: 1
+window.active.border.color: #35d9ff
+menu.items.bg.color: #101522
+menu.items.text.color: #dce6f5
+menu.items.active.bg.color: #172438
+menu.items.active.text.color: #35d9ff

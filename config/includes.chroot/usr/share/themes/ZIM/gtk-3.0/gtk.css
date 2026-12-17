@@ -1,0 +1,5 @@
+@define-color bg #101522; @define-color fg #dce6f5; @define-color accent #35d9ff;
+* { background-color: @bg; color: @fg; }
+button { background-color: #172438; border: 1px solid #263449; border-radius: 6px; padding: 4px 10px; }
+button:hover { border-color: @accent; }
+entry { background-color: #0b0f1a; border: 1px solid #263449; }

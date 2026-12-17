@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Bloquear tela
+Exec=/usr/local/bin/zim-bloquear
+Icon=/usr/share/icons/zim/menu.svg
+Categories=Game;System;

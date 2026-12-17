@@ -12,4 +12,7 @@ tint2 -c "$HOME/.config/tint2/tint2rc" &
 nm-applet &
 # Transparencia leve (opcional)
 picom --config /etc/xdg/picom.conf &
+light-locker &
+/usr/local/bin/zim-boas-vindas &
+/usr/local/bin/zim-pos-instalacao &
 exec openbox

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Steam/Lutris/Heroic com 1 clique: so baixa se confirmar (ISO leve)
+echo "=== Jogos no ZIM OS ==="
+echo "1) Steam  2) Lutris  3) Heroic (Epic/GOG)  4) Todos  0) Cancelar"
+printf "Escolha: "; read O
+inst(){ sudo apt update && sudo apt install -y "$@"; }
+case "$O" in
+1) inst steam-installer || inst steam ;;
+2) inst lutris ;;
+3) echo "Baixando Heroic..."; wget -O /tmp/heroic.deb https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest/download/heroic_amd64.deb && sudo apt install -y /tmp/heroic.deb ;;
+4) inst steam-installer lutris || inst steam lutris ;;
+*) echo Cancelado; exit 0;;
+esac
+echo "Pronto. Ajustes Proton ja estao no sistema (MangoHud: Shift+F12 no jogo)."
+printf "Enter para fechar."; read _

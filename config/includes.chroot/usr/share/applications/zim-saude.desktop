@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Saude do PC
+Exec=/usr/local/bin/zim-saude
+Icon=/usr/share/icons/zim/menu.svg
+Categories=Game;System;

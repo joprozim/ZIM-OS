@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Steam, Lutris e Heroic
+Exec=xfce4-terminal -e /usr/local/bin/zim-jogos
+Icon=/usr/share/icons/zim/jogo.svg
+Categories=Game;System;
