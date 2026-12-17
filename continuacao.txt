@@ -3,8 +3,10 @@ ZIM OS — CONTINUAÇÃO DO PROJETO
 
 VISÃO
 -----
-Distribuição Linux desktop com foco gamer, baseada em Debian 13 (Trixie),
-amd64, usando Openbox + Tint2 + Rofi e tema escuro/neon.
+Distribuição Linux desktop própria, com foco gamer, construída a partir do
+Debian 13 (Trixie), amd64. A ISO do ZIM OS deve inicializar diretamente no
+seu próprio sistema live; não é um tema ou aplicativo instalado por cima de
+outro Linux. Interface inicial: Openbox + Tint2 + Rofi.
 
 META
 ----
@@ -14,21 +16,26 @@ usabilidade, atualizações e segurança. A meta ainda NÃO foi medida nem ating
 JÁ FEZ
 ------
 [x] Repositório GitHub criado: joprozim/ZIM-OS.
-[x] Identidade inicial: ZIM OS Gaming Edition.
+[x] Identidade do produto: ZIM OS Gaming Edition.
 [x] Base escolhida: Debian 13 (Trixie), 64 bits.
 [x] Estrutura inicial Debian Live Build adicionada.
 [x] Lista inicial de pacotes desktop adicionada.
-[x] Inicialização automática do compositor e painel configurada.
-[x] Primeira configuração visual escura/neon do painel Tint2 adicionada.
-[x] Documentação e instruções iniciais adicionadas.
+[x] Inicialização automática do compositor, painel e indicador de rede.
+[x] Wallpaper vetorial ZIM OS Gaming criado e configurado para a sessão.
+[x] Tema Rofi escuro/neon criado para aplicativos, comandos e janelas.
+[x] Sessão gráfica LightDM/Openbox chamada ZIM OS Gaming configurada.
+[x] Atalhos de teclado para menu, comandos, arquivos e terminal adicionados.
+[x] README e instruções de compilação atualizados.
+[x] Este arquivo de continuação atualizado.
 
 NÃO FEZ / PRÓXIMAS ETAPAS
 -------------------------
+[ ] Validar sintaxe e funcionamento de Rofi, Openbox, LightDM e wallpaper na ISO.
+[ ] Completar identidade visual com tema GTK, ícones e cursor consistentes.
 [ ] Executar primeira compilação em Debian 13 amd64.
 [ ] Corrigir dependências ou erros do live-build.
 [ ] Inicializar ISO em VM UEFI e BIOS.
 [ ] Verificar login, Openbox, painel, menu, terminal e arquivos.
-[ ] Criar tema gamer próprio (wallpaper, ícones, GTK, cursor e Rofi).
 [ ] Testar rede, áudio PipeWire, Bluetooth opcional e vídeo.
 [ ] Adicionar instalador gráfico em etapa posterior.
 [ ] Testar navegador, vídeo, USB, atualizações e suspensão.
@@ -46,6 +53,12 @@ REGRAS
 5. Manter jogos e componentes pesados como instalação opcional.
 6. Priorizar compatibilidade e estabilidade.
 
+ESTADO DOS TESTES
+-----------------
+Os arquivos de configuração foram enviados ao GitHub. A ISO ainda NÃO foi
+compilada, inicializada ou testada. Portanto, atalhos, tema, login e wallpaper
+ainda precisam de validação em execução.
+
 ÚLTIMA ATUALIZAÇÃO
 ------------------
-2026-12-17 — Estrutura inicial versionada. Nenhuma ISO compilada ou testada.
+2026-12-17 — Identidade visual base, menu Rofi e sessão gráfica configurados.
