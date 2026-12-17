@@ -1,0 +1,73 @@
+name: Build ZIM OS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "auto/**"
+      - "config/**"
+      - ".github/workflows/build-iso.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zim-os-iso-build
+  cancel-in-progress: false
+
+jobs:
+  build-iso:
+    name: Build Debian 13 amd64 live ISO
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
+    timeout-minutes: 180
+
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates \
+            live-build \
+            git \
+            xz-utils
+          rm -rf /var/lib/apt/lists/*
+
+      - name: Check out ZIM OS
+        uses: actions/checkout@v4
+
+      - name: Show build environment
+        run: |
+          cat /etc/os-release
+          lb --version
+          df -h
+
+      - name: Configure ZIM OS
+        run: sh auto/config
+
+      - name: Build ISO
+        run: sh auto/build
+
+      - name: Verify ISO output
+        run: |
+          find . -maxdepth 1 -type f -name '*.iso' -printf '%f %s bytes\n'
+          test -n "$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"
+
+      - name: Generate SHA256 checksums
+        run: |
+          cd .
+          sha256sum ./*.iso > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zim-os-gaming-amd64-iso
+          path: |
+            ./*.iso
+            SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
