@@ -64,6 +64,7 @@ O consumo real depende de drivers, GPU, serviços, memória compartilhada, naveg
 3. Gere a configuração e construa:
 
    ```bash
+   chmod +x auto/config auto/build auto/clean
    sudo ./auto/config
    sudo ./auto/build
    ```
