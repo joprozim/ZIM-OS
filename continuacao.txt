@@ -1,0 +1,49 @@
+ZIM OS — CONTINUAÇÃO DO PROJETO
+================================
+
+VISÃO
+-----
+Distribuição Linux desktop com foco gamer, baseada em Debian 13 (Trixie),
+amd64, usando Openbox + Tint2 + Rofi e tema escuro/neon.
+
+META
+----
+Menos de 1 GB de RAM em repouso no hardware de referência, mantendo
+usabilidade, atualizações e segurança. A meta ainda NÃO foi medida nem atingida.
+
+JÁ FEZ
+------
+[x] Repositório GitHub criado: joprozim/ZIM-OS.
+[x] Identidade inicial: ZIM OS Gaming Edition.
+[x] Base escolhida: Debian 13 (Trixie), 64 bits.
+[x] Estrutura inicial Debian Live Build adicionada.
+[x] Lista inicial de pacotes desktop adicionada.
+[x] Documentação e instruções iniciais adicionadas.
+
+NÃO FEZ / PRÓXIMAS ETAPAS
+-------------------------
+[ ] Executar primeira compilação em Debian 13 amd64.
+[ ] Corrigir dependências ou erros do live-build.
+[ ] Inicializar ISO em VM UEFI e BIOS.
+[ ] Verificar login, Openbox, painel, menu, terminal e arquivos.
+[ ] Criar tema gamer próprio (wallpaper, ícones, GTK, cursor e Rofi).
+[ ] Testar rede, áudio PipeWire, Bluetooth opcional e vídeo.
+[ ] Adicionar instalador gráfico em etapa posterior.
+[ ] Testar navegador, vídeo, USB, atualizações e suspensão.
+[ ] Medir RAM após login e em uso básico.
+[ ] Otimizar serviços com base em medições reais.
+[ ] Preparar Steam/Proton e ferramentas de jogos como opcionais.
+[ ] Gerar checksum e documentação quando houver ISO validada.
+
+REGRAS
+------
+1. Atualizar este arquivo a cada implementação.
+2. Marcar [x] somente o que foi realmente criado ou testado.
+3. Não afirmar que a ISO funciona antes de inicializá-la e testá-la.
+4. Não remover atualizações, paginação ou proteções essenciais por benchmark.
+5. Manter jogos e componentes pesados como instalação opcional.
+6. Priorizar compatibilidade e estabilidade.
+
+ÚLTIMA ATUALIZAÇÃO
+------------------
+2026-12-17 — Estrutura inicial versionada. Nenhuma ISO compilada ou testada.
