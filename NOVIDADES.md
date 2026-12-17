@@ -10,6 +10,39 @@ quiser, aperta **Depois** e nada muda no seu computador.
 > com o dono do projeto. Se você achar algum problema, avise a gente
 > para arrumarmos.
 
+## Versão 1.7 — Instalar do lado do Windows e modo de recuperação
+
+### O que chegou
+
+- **Instalador novo, bonito e com a marca do ZIM OS**, em português
+  simples, passo a passo: boas-vindas, modo de instalação, seu
+  usuário e senha, resumo e confirmação. Nada de tela genérica.
+- **Instalar do lado do Windows**: o ZIM OS entra no espaço livre do
+  Windows sem apagar nada dele. Ao ligar o computador, aparece um
+  menu bonito do ZIM OS para escolher: ZIM OS ou Windows.
+- **Reparar meu ZIM OS**: opção no menu da ISO e na área de
+  trabalho para consertar a inicialização, conferir o disco e
+  recuperar seus arquivos para um pendrive, sem formatar e sem
+  perder nada.
+
+### Segurança, sendo bem honesto
+
+- Instalar do lado do Windows é a parte mais delicada. Por isso o
+  instalador confere tudo antes: se o Windows estiver hibernando,
+  se não houver espaço livre suficiente ou se o disco for de um
+  formato antigo, ele **para e explica**, sem forçar nada.
+- Ao clicar em **Instalar do lado do Windows**, aparece um aviso
+  claro de que essa opção está em **BETA (fase de teste)**, pode ter
+  bugs e o sistema ainda está em teste. Só continua quem apertar
+  **Entendi, continuar**; dá para apertar **Voltar** sem mexer em nada.
+- Faça backup dos arquivos importantes antes de instalar.
+- Teste primeiro numa máquina virtual. No VirtualBox dá para
+  simular: crie uma máquina com um disco, instale o Windows nela
+  (ou deixe uma partição NTFS grande) e depois instale o ZIM OS
+  do lado.
+- O modo apagar o disco continua existindo e continua apagando
+  tudo do disco escolhido. Ele pede confirmação forte.
+
 ## Versão 1.6 — Explicação antes de atualizar
 
 ### O que chegou

@@ -14,5 +14,7 @@ nm-applet &
 picom --config /etc/xdg/picom.conf &
 light-locker &
 /usr/local/bin/zim-boas-vindas &
+# Modo de recuperacao escolhido no menu da ISO
+grep -q 'zim.recuperar=1' /proc/cmdline 2>/dev/null && xfce4-terminal -e sudo /usr/local/bin/zim-recuperar &
 /usr/local/bin/zim-pos-instalacao &
 exec openbox

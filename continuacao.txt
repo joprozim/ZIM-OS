@@ -229,3 +229,27 @@ que fez com IA. Implementado no codigo:
     (transparencia pedida pelo Noob).
 [x] Versao 1.6 (VERSION e /usr/share/zim-os/version).
 [ ] Compilacao e teste no VirtualBox (aguardando).
+
+ATUALIZACAO 2026-12-17 (versao 1.7 - dual boot + recuperacao)
+------------------------------------------------------------
+Pedido do Noob ao ver as ideias: instalar do lado do Windows,
+modo de recuperacao na ISO e instalador bonito/personalizado.
+[x] zim-instalar reescrito como assistente zenity com logo/marca,
+    portugues simples: boas-vindas, modo, usuario/senha, resumo,
+    confirmacao forte (APAGAR ou INSTALAR AO LADO), progresso.
+[x] Dual boot: detecta Windows (NTFS com Windows/System32), exige
+    GPT, recusa se hiberfil.sys (hibernacao/inicializacao rapida),
+    reaproveita ESP sem formatar, ntfsresize --info mede minimo,
+    minimo 15 GB, encolhe FS depois particao, cria ext4 ZIMOS,
+    GRUB com tema proprio + os-prober (menu ZIM OS / Windows).
+    Qualquer risco: para e explica, sem forcar.
+[x] zim-recuperar: acha ZIMOS instalado, conserta GRUB, e2fsck -n,
+    recupera /home para pasta/pendrive. Entrada no menu da ISO
+    (zim.recuperar=1), menu Openbox e icone na area de trabalho.
+[x] Tema GRUB proprio (fundo com logo, ciano/escuro) em
+    /usr/share/zim-os/grub-theme/. Pacotes: ntfs-3g, os-prober.
+[x] NOVIDADES.md 1.7 + README com limites honestos e aviso de IA.
+[x] Aviso BETA ao clicar em instalar do lado do Windows
+    (botoes Entendi, continuar / Voltar), registrado em
+    NOVIDADES.md e README.
+[ ] Teste real de dual boot no VirtualBox (aguardando o Noob).

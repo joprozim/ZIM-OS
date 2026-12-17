@@ -98,3 +98,8 @@ lm-sensors
 # Etapa 5: backup e atualizacao sem reinstalar
 tar
 gzip
+
+# Instalador dual boot + recuperacao
+ntfs-3g
+os-prober
+e2fsprogs

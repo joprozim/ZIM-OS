@@ -1,55 +1,303 @@
 #!/bin/sh
-# Instalador leve do ZIM OS (sem Calamares, pra ISO nao inchar).
-# ATENCAO: apaga o disco escolhido inteiro. Teste primeiro em maquina virtual.
+# ============================================================
+#  Instalador oficial do ZIM OS - bonito, em portugues simples
+#  Dois modos:
+#    1) Apagar o disco e instalar so o ZIM OS
+#    2) Instalar DO LADO DO WINDOWS (dual boot), sem apagar o Windows
+#  Seguranca: se algo parecer arriscado, ele PARA e explica.
+#  Teste primeiro numa maquina virtual. Faca backup antes.
+#  ZIM_DRY_RUN=1 mostra o plano sem escrever nada no disco.
+# ============================================================
 set -eu
-[ "$(id -u)" -eq 0 ] || { echo "Rode com sudo."; exit 1; }
-echo "=== Instalar ZIM OS ==="
-echo "Discos encontrados:"
-lsblk -d -o NAME,SIZE,MODEL,TYPE | grep -E 'disk|NAME'
-printf "Digite o disco de destino (ex: sda ou vda): "
-read DISCO
-DEV="/dev/$DISCO"
-[ -b "$DEV" ] || { echo "Disco $DEV nao existe."; exit 1; }
-echo "!!! TUDO em $DEV sera APAGADO !!!"
-printf "Digite APAGAR para confirmar: "
-read CONF
-[ "$CONF" = "APAGAR" ] || { echo "Cancelado."; exit 1; }
-printf "Nome do usuario [zim]: "; read USUARIO; USUARIO=${USUARIO:-zim}
-printf "Senha do usuario: "; stty -echo; read SENHA; stty echo; echo
-# Particoes: bios_grub + EFI + raiz
-parted -s "$DEV" mklabel gpt
-parted -s "$DEV" mkpart bios_grub 1MiB 2MiB
-parted -s "$DEV" set 1 bios_grub on
-parted -s "$DEV" mkpart ESP fat32 2MiB 514MiB
-parted -s "$DEV" set 2 esp on
-parted -s "$DEV" mkpart root ext4 514MiB 100%
-sleep 2
-case "$DISCO" in *[0-9]) P="${DEV}p";; *) P="$DEV";; esac
-mkfs.vfat -F32 "${P}2"
-mkfs.ext4 -F -L ZIMOS "${P}3"
-mkdir -p /mnt/zim-alvo
-mount "${P}3" /mnt/zim-alvo
-mkdir -p /mnt/zim-alvo/boot/efi
-mount "${P}2" /mnt/zim-alvo/boot/efi
-echo "Copiando o sistema (pode demorar)..."
-rsync -aAX --info=progress2 / /mnt/zim-alvo/ \
-  --exclude=/proc/* --exclude=/sys/* --exclude=/dev/* --exclude=/run/* \
-  --exclude=/mnt/* --exclude=/media/* --exclude=/tmp/* --exclude=/live/* \
-  --exclude=/var/cache/apt/archives/*.deb
-UUID=$(blkid -s UUID -o value "${P}3")
-EUUID=$(blkid -s UUID -o value "${P}2")
-printf "UUID=%s / ext4 defaults 0 1\nUUID=%s /boot/efi vfat umask=0077 0 1\n" "$UUID" "$EUUID" > /mnt/zim-alvo/etc/fstab
-for d in proc sys dev dev/pts run; do mount --bind /$d /mnt/zim-alvo/$d; done
-[ -d /sys/firmware/efi ] && mount --bind /sys/firmware/efi/efivars /mnt/zim-alvo/sys/firmware/efi/efivars || true
-chroot /mnt/zim-alvo /bin/sh -c "
+DRY=${ZIM_DRY_RUN:-0}
+LOGO=/usr/share/plymouth/themes/zim/logo.svg
+TITULO="Instalar o ZIM OS"
+ALVO=/mnt/zim-alvo
+[ "$(id -u)" -eq 0 ] || { echo "Rode com sudo: sudo zim-instalar"; exit 1; }
+tem_grafico() { [ -n "${DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; }
+aviso() {
+  if tem_grafico; then zenity --info --title="$TITULO" --width=520 --window-icon="$LOGO" --text="$1" 2>/dev/null || true
+  else printf '%s\n' "$1"; fi
+}
+erro() {
+  if tem_grafico; then zenity --error --title="$TITULO" --width=520 --window-icon="$LOGO" --text="$1" 2>/dev/null || true
+  else printf 'ERRO: %s\n' "$1" >&2; fi
+  exit 1
+}
+pergunta() {
+  if tem_grafico; then zenity --question --title="$TITULO" --width=520 --window-icon="$LOGO" --ok-label="Continuar" --cancel-label="Cancelar" --text="$1" 2>/dev/null
+  else printf '%s [s/N] ' "$1"; read r; [ "$r" = "s" ] || [ "$r" = "S" ]; fi
+}
+entrada() {
+  if tem_grafico; then zenity --entry --title="$TITULO" --width=520 --window-icon="$LOGO" --text="$1" --entry-text="${2:-}" 2>/dev/null
+  else printf '%s ' "$1" >&2; read r; printf '%s' "${r:-${2:-}}"; fi
+}
+senha() {
+  if tem_grafico; then zenity --password --title="$TITULO" --width=520 --window-icon="$LOGO" --text="$1" 2>/dev/null
+  else printf '%s ' "$1" >&2; stty -echo 2>/dev/null || true; read r; stty echo 2>/dev/null || true; echo >&2; printf '%s' "$r"; fi
+}
+escolha() {
+  _texto=$1; shift
+  if tem_grafico; then
+    zenity --list --title="$TITULO" --width=620 --height=360 --window-icon="$LOGO" --text="$_texto" --column="Opcao" "$@" 2>/dev/null
+  else
+    printf '%s\n' "$_texto" >&2; i=1
+    for o in "$@"; do printf '  %s) %s\n' "$i" "$o" >&2; i=$((i+1)); done
+    printf 'Numero: ' >&2; read n; i=1
+    for o in "$@"; do [ "$i" = "$n" ] && printf '%s' "$o"; i=$((i+1)); done
+  fi
+}
+
+aviso "Bem-vindo ao instalador do ZIM OS!
+
+Um Linux gamer leve, feito para computador fraco rodar liso.
+
+Antes de comecar, o combinado de seguranca:
+- Faca backup dos seus arquivos importantes.
+- Se for a primeira vez, teste numa maquina virtual.
+- Se algo parecer arriscado, o instalador para e explica.
+  Ele nunca forca nada no seu disco."
+
+MODO=$(escolha "Como voce quer instalar o ZIM OS?" \
+  "Instalar do lado do Windows (mantem o Windows, voce escolhe ao ligar)" \
+  "Apagar o disco e instalar so o ZIM OS") || erro "Instalacao cancelada."
+case "$MODO" in *"do lado do Windows"*) MODO=dual ;; *) MODO=apagar ;; esac
+
+# Aviso BETA ao escolher instalar do lado do Windows (pedido do Noob)
+if [ "$MODO" = "dual" ]; then
+  AVISO_BETA="ATENCAO: esta opcao esta em BETA (fase de teste).
+
+Instalar do lado do Windows ainda esta em teste e pode ter bugs.
+O ZIM OS inteiro ainda esta em fase de teste.
+
+Antes de continuar:
+- Faca backup dos seus arquivos importantes.
+- Se puder, teste primeiro numa maquina virtual.
+- Se algo parecer arriscado, o instalador para e explica,
+  mas mesmo assim existe risco, como em todo teste.
+
+So continue se voce entendeu o risco."
+  if tem_grafico; then
+    zenity --warning --title="$TITULO - BETA" --width=560 --window-icon="$LOGO" \
+      --ok-label="Entendi, continuar" --cancel-label="Voltar" \
+      --text="$AVISO_BETA" 2>/dev/null || erro "Voce voltou. Nada foi alterado. Quando quiser, abra o instalador de novo."
+  else
+    printf '%s\n' "$AVISO_BETA"
+    printf 'Digite ENTENDI para continuar, ou qualquer outra coisa para voltar: '
+    read _beta
+    [ "$_beta" = "ENTENDI" ] || erro "Voce voltou. Nada foi alterado."
+  fi
+fi
+
+DISCOS=$(lsblk -d -n -o NAME,SIZE,TYPE | awk '$3=="disk"{print "/dev/"$1" ("$2")"}')
+[ -n "$DISCOS" ] || erro "Nenhum disco encontrado. Nada foi alterado."
+
+WIN_PART=""
+for p in $(lsblk -n -o NAME,FSTYPE | awk '$2=="ntfs"{print $1}'); do
+  mkdir -p /mnt/zim-confere
+  if mount -o ro "/dev/$p" /mnt/zim-confere 2>/dev/null; then
+    if [ -d /mnt/zim-confere/Windows/System32 ]; then WIN_PART=/dev/$p; fi
+    umount /mnt/zim-confere || true
+    [ -n "$WIN_PART" ] && break
+  fi
+done
+
+ESP=""; ZIM_GB=""
+if [ "$MODO" = "dual" ]; then
+  [ -n "$WIN_PART" ] || erro "Nao encontrei o Windows neste computador.
+
+Sem Windows detectado, nao da para instalar do lado dele com seguranca. Nada foi alterado.
+
+Voce pode voltar e escolher apagar o disco, ou conferir se o disco do Windows esta ligado."
+  DISCO=$(lsblk -n -o PKNAME "$WIN_PART" | head -1)
+  DEV=/dev/$DISCO
+  TIPO_TABELA=$(blkid -s PTTYPE -o value "$DEV" 2>/dev/null || echo "?")
+  [ "$TIPO_TABELA" = "gpt" ] || erro "O disco do Windows usa um formato antigo ($TIPO_TABELA).
+
+Instalar do lado do Windows nesse formato e arriscado demais, entao parei aqui. Nada foi alterado.
+
+Opcoes seguras: testar o ZIM OS sem instalar, ou instalar so o ZIM OS apagando o disco (com backup antes)."
+  mkdir -p /mnt/zim-confere
+  mount -o ro "$WIN_PART" /mnt/zim-confere 2>/dev/null || erro "Nao consegui ler a particao do Windows. Parei por seguranca. Nada foi alterado."
+  HIBERNA=0; [ -f /mnt/zim-confere/hiberfil.sys ] && HIBERNA=1
+  umount /mnt/zim-confere || true
+  [ "$HIBERNA" = "0" ] || erro "O Windows esta em modo de hibernacao / inicializacao rapida.
+
+Mexer no disco assim pode estragar arquivos do Windows, entao parei. Nada foi alterado.
+
+Como resolver: ligue o Windows, desligue a Inicializacao Rapida nas opcoes de energia, desligue o computador por completo (nao reinicie) e tente de novo."
+  for p in $(lsblk -n -o NAME,FSTYPE "$DEV" | awk '$2=="vfat"{print $1}'); do ESP=/dev/$p; break; done
+  [ -n "$ESP" ] || erro "Nao encontrei a particao de inicializacao (EFI) do Windows. Parei por seguranca. Nada foi alterado."
+  command -v ntfsresize >/dev/null 2>&1 || erro "Falta a ferramenta segura para encolher o Windows (ntfsresize). Nada foi alterado."
+  INFO=$(ntfsresize --info "$WIN_PART" 2>/dev/null || true)
+  MIN_BYTES=$(printf '%s' "$INFO" | sed -n 's/.*minimum size[^0-9]*\([0-9]*\).*/\1/p' | head -1)
+  TAM_BYTES=$(blockdev --getsize64 "$WIN_PART")
+  [ -n "$MIN_BYTES" ] || erro "Nao consegui medir quanto o Windows pode encolher com seguranca. Parei aqui. Nada foi alterado."
+  LIVRE_GB=$(( (TAM_BYTES - MIN_BYTES) / 1073741824 ))
+  [ "$LIVRE_GB" -ge 15 ] || erro "O Windows so pode liberar $LIVRE_GB GB com seguranca, e o ZIM OS precisa de pelo menos 15 GB.
+
+Apague arquivos grandes no Windows ou esvazie a lixeira e tente de novo. Nada foi alterado."
+  PADRAO_GB=30; [ "$LIVRE_GB" -lt 30 ] && PADRAO_GB=$LIVRE_GB
+  if tem_grafico; then
+    ZIM_GB=$(zenity --scale --title="$TITULO" --width=560 --window-icon="$LOGO" \
+      --text="Quanto espaco o ZIM OS pode usar?
+
+O Windows pode liberar ate $LIVRE_GB GB sem apagar nada dele.
+Recomendado: 30 GB ou mais." \
+      --min-value=15 --max-value="$LIVRE_GB" --value="$PADRAO_GB" --step=1 2>/dev/null) || erro "Instalacao cancelada. Nada foi alterado."
+  else
+    ZIM_GB=$(entrada "GB para o ZIM OS (15 a $LIVRE_GB):" "$PADRAO_GB")
+  fi
+  case "$ZIM_GB" in ''|*[!0-9]*) erro "Tamanho invalido. Nada foi alterado.";; esac
+  [ "$ZIM_GB" -ge 15 ] && [ "$ZIM_GB" -le "$LIVRE_GB" ] || erro "Tamanho fora do limite seguro. Nada foi alterado."
+  RESUMO="Resumo da instalacao DO LADO DO WINDOWS:
+
+- Windows continua em $WIN_PART (nada dele sera apagado)
+- O Windows encolhe $ZIM_GB GB, so no espaco livre dele
+- O ZIM OS entra nesse espaco novo
+- Ao ligar o PC, aparece um menu bonito do ZIM OS
+  para escolher: ZIM OS ou Windows
+
+Esta e a parte mais delicada da instalacao.
+Confirme que voce fez backup dos arquivos importantes."
+else
+  IFS='
+'; set -- $DISCOS; unset IFS
+  ESCOLHA=$(escolha "Qual disco vai receber o ZIM OS?
+
+ATENCAO: tudo nesse disco sera APAGADO." "$@") || erro "Instalacao cancelada."
+  DEV=$(printf '%s' "$ESCOLHA" | awk '{print $1}')
+  [ -b "$DEV" ] || [ "$DRY" = "1" ] || erro "Disco $DEV nao existe. Nada foi alterado."
+  RESUMO="Resumo da instalacao APAGANDO O DISCO:
+
+- Disco escolhido: $DEV
+- TUDO nesse disco sera apagado, incluindo
+  Windows e arquivos, se houver
+- O ZIM OS fica sozinho no computador
+
+Confirme que voce fez backup dos arquivos importantes."
+fi
+
+USUARIO=$(entrada "Seu nome de usuario no ZIM OS (sem espacos):" "zim") || erro "Instalacao cancelada."
+USUARIO=$(printf '%s' "$USUARIO" | tr -cd 'a-z0-9_-')
+[ -n "$USUARIO" ] || USUARIO=zim
+SENHA=$(senha "Crie uma senha para o usuario $USUARIO:") || erro "Instalacao cancelada."
+SENHA2=$(senha "Repita a senha para confirmar:") || erro "Instalacao cancelada."
+[ -n "$SENHA" ] || erro "A senha nao pode ficar vazia. Nada foi alterado."
+[ "$SENHA" = "$SENHA2" ] || erro "As senhas nao combinam. Nada foi alterado. Tente de novo."
+
+pergunta "$RESUMO
+
+Usuario: $USUARIO
+Quer continuar?" || erro "Instalacao cancelada. Nada foi alterado."
+if [ "$MODO" = "dual" ]; then
+  CONF=$(entrada "Para confirmar, digite exatamente: INSTALAR AO LADO" "") || erro "Cancelado."
+  [ "$CONF" = "INSTALAR AO LADO" ] || erro "Confirmacao nao bateu. Nada foi alterado."
+else
+  CONF=$(entrada "Para confirmar que entendeu que TUDO em $DEV sera apagado, digite: APAGAR" "") || erro "Cancelado."
+  [ "$CONF" = "APAGAR" ] || erro "Confirmacao nao bateu. Nada foi alterado."
+fi
+
+if [ "$DRY" = "1" ]; then
+  aviso "SIMULACAO (dry-run): nenhum disco foi tocado.
+
+Modo: $MODO
+Disco: $DEV
+Usuario: $USUARIO"
+  echo "DRY-RUN OK modo=$MODO dev=$DEV usuario=$USUARIO win=${WIN_PART:-} zim_gb=${ZIM_GB:-} esp=${ESP:-}"
+  exit 0
+fi
+
+part_suffix() { case "$1" in *[0-9]) printf '%sp' "$1";; *) printf '%s' "$1";; esac; }
+
+if [ "$MODO" = "apagar" ]; then
+  parted -s "$DEV" mklabel gpt
+  parted -s "$DEV" mkpart bios_grub 1MiB 2MiB
+  parted -s "$DEV" set 1 bios_grub on
+  parted -s "$DEV" mkpart ESP fat32 2MiB 514MiB
+  parted -s "$DEV" set 2 esp on
+  parted -s "$DEV" mkpart ZIMOS ext4 514MiB 100%
+  sleep 2; partprobe "$DEV" 2>/dev/null || true; sleep 1
+  P=$(part_suffix "$DEV"); ESP="${P}2"; RAIZ="${P}3"
+  mkfs.vfat -F32 -n ZIM_EFI "$ESP"
+else
+  NUM_WIN=$(lsblk -n -o PARTN "$WIN_PART" | head -1)
+  INICIO_SETOR=$(lsblk -n -o START "$WIN_PART" | head -1)
+  NOVO_TAM_BYTES=$(( TAM_BYTES - ZIM_GB * 1073741824 ))
+  NOVO_TAM_MB=$(( NOVO_TAM_BYTES / 1048576 ))
+  umount "$WIN_PART" 2>/dev/null || true
+  ntfsresize --size "${NOVO_TAM_BYTES}" "$WIN_PART" || erro "O encolhimento do Windows nao foi aprovado pela ferramenta de seguranca. Parei aqui. Confira o Windows antes de tentar de novo."
+  FIM_MB=$(( INICIO_SETOR / 2048 + NOVO_TAM_MB ))
+  parted -s "$DEV" resizepart "$NUM_WIN" "${FIM_MB}MiB"
+  sleep 2; partprobe "$DEV" 2>/dev/null || true; sleep 1
+  parted -s "$DEV" mkpart ZIMOS ext4 "${FIM_MB}MiB" "$((FIM_MB + ZIM_GB * 1024))MiB"
+  sleep 2; partprobe "$DEV" 2>/dev/null || true; sleep 1
+  RAIZ=$(lsblk -n -o NAME,PARTLABEL "$DEV" | awk '$2=="ZIMOS"{print "/dev/"$1}' | tail -1)
+  [ -n "$RAIZ" ] && [ -b "$RAIZ" ] || erro "A particao nova do ZIM OS nao apareceu. O Windows ja encolheu, mas nada dele foi apagado. Use o Reparar meu ZIM OS nesta ISO ou tente de novo."
+fi
+mkfs.ext4 -F -L ZIMOS "$RAIZ"
+
+mkdir -p "$ALVO"
+mount "$RAIZ" "$ALVO"
+mkdir -p "$ALVO/boot/efi"
+mount "$ESP" "$ALVO/boot/efi"
+
+copiar() {
+  echo "10"; echo "# Preparando as particoes..."
+  echo "20"; echo "# Copiando o ZIM OS (pode demorar alguns minutos)..."
+  rsync -aAX / "$ALVO/" \
+    --exclude=/proc/* --exclude=/sys/* --exclude=/dev/* --exclude=/run/* \
+    --exclude=/mnt/* --exclude=/media/* --exclude=/tmp/* --exclude=/live/* \
+    --exclude=/var/cache/apt/archives/*.deb >/dev/null 2>&1
+  echo "80"; echo "# Criando seu usuario e o menu de inicializacao..."
+}
+if tem_grafico; then
+  copiar | zenity --progress --title="$TITULO" --width=560 --window-icon="$LOGO" \
+    --text="Instalando o ZIM OS..." --percentage=0 --auto-close --no-cancel 2>/dev/null || true
+else copiar; fi
+
+UUID=$(blkid -s UUID -o value "$RAIZ")
+EUUID=$(blkid -s UUID -o value "$ESP")
+printf "UUID=%s / ext4 defaults 0 1\nUUID=%s /boot/efi vfat umask=0077 0 1\n" "$UUID" "$EUUID" > "$ALVO/etc/fstab"
+
+mkdir -p "$ALVO/boot/grub/themes/zim" "$ALVO/etc/default"
+cp /usr/share/zim-os/grub-theme/theme.txt "$ALVO/boot/grub/themes/zim/theme.txt" 2>/dev/null || true
+cp /usr/share/zim-os/grub-theme/background.png "$ALVO/boot/grub/themes/zim/background.png" 2>/dev/null || true
+cat >> "$ALVO/etc/default/grub" <<'EOF'
+# ZIM OS: menu de inicializacao com a marca do ZIM
+GRUB_THEME="/boot/grub/themes/zim/theme.txt"
+GRUB_TIMEOUT=8
+GRUB_DISABLE_OS_PROBER=false
+GRUB_DISTRIBUTOR="ZIM OS"
+EOF
+
+for d in proc sys dev dev/pts run; do mount --bind /$d "$ALVO/$d"; done
+[ -d /sys/firmware/efi ] && mount --bind /sys/firmware/efi/efivars "$ALVO/sys/firmware/efi/efivars" 2>/dev/null || true
+chroot "$ALVO" /bin/sh -c "
   id $USUARIO >/dev/null 2>&1 || useradd -m -s /bin/bash -G sudo,audio,video,netdev $USUARIO
-  echo '$USUARIO:$SENHA' | chpasswd
-  sed -i 's/^autologin-user=.*/autologin-user=$USUARIO/' /etc/lightdm/lightdm.conf.d/20-zim-os.conf || true
-  grub-install --target=i386-pc $DEV || true
-  grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=ZIMOS --removable || true
+  printf '%s:%s\n' '$USUARIO' '$SENHA' | chpasswd
+  sed -i 's/^autologin-user=.*/autologin-user=$USUARIO/' /etc/lightdm/lightdm.conf.d/20-zim-os.conf 2>/dev/null || true
+  grub-install --target=i386-pc $DEV 2>/dev/null || true
+  grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id='ZIM OS' 2>/dev/null || true
+  grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id='ZIM OS' --removable 2>/dev/null || true
   update-grub
-"
-for d in run dev/pts dev sys proc; do umount /mnt/zim-alvo/$d || true; done
-umount /mnt/zim-alvo/boot/efi; umount /mnt/zim-alvo
-echo "ZIM OS instalado em $DEV. Reinicie e tire o pendrive/ISO."
-printf "Aperte Enter para fechar."; read _
+" || erro "A copia terminou, mas o menu de inicializacao falhou. Use a opcao Reparar meu ZIM OS nesta ISO para consertar sem formatar."
+for d in run dev/pts dev sys proc; do umount "$ALVO/$d" 2>/dev/null || true; done
+umount "$ALVO/boot/efi" 2>/dev/null || true
+umount "$ALVO" 2>/dev/null || true
+
+if [ "$MODO" = "dual" ]; then
+  aviso "Pronto! O ZIM OS foi instalado DO LADO DO WINDOWS.
+
+Ao ligar o computador, aparece o menu do ZIM OS:
+escolha ZIM OS ou Windows com as setinhas e Enter.
+
+Tire o pendrive/ISO e reinicie para testar.
+Se algo der errado, esta ISO tem a opcao
+Reparar meu ZIM OS, que conserta sem formatar."
+else
+  aviso "Pronto! O ZIM OS foi instalado em $DEV.
+
+Tire o pendrive/ISO e reinicie o computador.
+Bem-vindo ao ZIM OS!"
+fi

@@ -1,0 +1,116 @@
+#!/bin/sh
+# ============================================================
+#  Reparar meu ZIM OS - modo de recuperacao da ISO
+#  Conserta a inicializacao, confere o disco e recupera arquivos
+#  SEM formatar e SEM apagar nada.
+# ============================================================
+set -eu
+LOGO=/usr/share/plymouth/themes/zim/logo.svg
+TITULO="Reparar meu ZIM OS"
+ALVO=/mnt/zim-reparo
+[ "$(id -u)" -eq 0 ] || { echo "Rode com sudo: sudo zim-recuperar"; exit 1; }
+tem_grafico() { [ -n "${DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; }
+aviso() {
+  if tem_grafico; then zenity --info --title="$TITULO" --width=540 --window-icon="$LOGO" --text="$1" 2>/dev/null || true
+  else printf '%s\n' "$1"; fi
+}
+erro() {
+  if tem_grafico; then zenity --error --title="$TITULO" --width=540 --window-icon="$LOGO" --text="$1" 2>/dev/null || true
+  else printf 'ERRO: %s\n' "$1" >&2; fi
+  exit 1
+}
+escolha() {
+  _texto=$1; shift
+  if tem_grafico; then
+    zenity --list --title="$TITULO" --width=640 --height=380 --window-icon="$LOGO" --text="$_texto" --column="Opcao" "$@" 2>/dev/null
+  else
+    printf '%s\n' "$_texto" >&2; i=1
+    for o in "$@"; do printf '  %s) %s\n' "$i" "$o" >&2; i=$((i+1)); done
+    printf 'Numero: ' >&2; read n; i=1
+    for o in "$@"; do [ "$i" = "$n" ] && printf '%s' "$o"; i=$((i+1)); done
+  fi
+}
+
+# Acha o ZIM OS instalado: particao ext4 com rotulo ZIMOS
+RAIZ=""
+for p in $(lsblk -n -o NAME,LABEL | awk '$2=="ZIMOS"{print $1}'); do RAIZ=/dev/$p; break; done
+if [ -z "$RAIZ" ]; then
+  for p in $(lsblk -n -o NAME,FSTYPE | awk '$2=="ext4"{print $1}'); do
+    mkdir -p /mnt/zim-confere
+    if mount -o ro "/dev/$p" /mnt/zim-confere 2>/dev/null; then
+      [ -f /mnt/zim-confere/usr/share/zim-os/version ] && RAIZ=/dev/$p
+      umount /mnt/zim-confere || true
+      [ -n "$RAIZ" ] && break
+    fi
+  done
+fi
+[ -n "$RAIZ" ] || erro "Nao encontrei um ZIM OS instalado neste computador.
+
+Confira se o disco esta ligado e tente de novo.
+Nada foi alterado."
+
+DISCO=$(lsblk -n -o PKNAME "$RAIZ" | head -1)
+DEV=/dev/$DISCO
+ESP=""
+for p in $(lsblk -n -o NAME,FSTYPE "$DEV" | awk '$2=="vfat"{print $1}'); do ESP=/dev/$p; break; done
+
+OPCAO=$(escolha "Achei seu ZIM OS em $RAIZ. O que voce quer fazer?
+
+Nada aqui formata nem apaga seus arquivos." \
+  "Consertar a inicializacao (o PC nao liga no ZIM OS / sumiu o menu)" \
+  "Conferir a saude do disco (so olhar, nao mexer)" \
+  "Recuperar meus arquivos para um pendrive ou pasta") || erro "Cancelado. Nada foi alterado."
+
+case "$OPCAO" in
+*"Consertar a inicializacao"*)
+  mkdir -p "$ALVO"
+  mount "$RAIZ" "$ALVO" || erro "Nao consegui abrir a particao do ZIM OS. Nada foi alterado."
+  if [ -n "$ESP" ]; then mkdir -p "$ALVO/boot/efi"; mount "$ESP" "$ALVO/boot/efi" || true; fi
+  mkdir -p "$ALVO/boot/grub/themes/zim"
+  cp /usr/share/zim-os/grub-theme/theme.txt "$ALVO/boot/grub/themes/zim/theme.txt" 2>/dev/null || true
+  cp /usr/share/zim-os/grub-theme/background.png "$ALVO/boot/grub/themes/zim/background.png" 2>/dev/null || true
+  for d in proc sys dev dev/pts run; do mount --bind /$d "$ALVO/$d" 2>/dev/null || true; done
+  [ -d /sys/firmware/efi ] && mount --bind /sys/firmware/efi/efivars "$ALVO/sys/firmware/efi/efivars" 2>/dev/null || true
+  chroot "$ALVO" /bin/sh -c "
+    grub-install --target=i386-pc $DEV 2>/dev/null || true
+    grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id='ZIM OS' 2>/dev/null || true
+    grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id='ZIM OS' --removable 2>/dev/null || true
+    update-grub
+  " && RESULTADO="Menu de inicializacao reinstalado. Tire o pendrive/ISO e reinicie: deve aparecer o menu do ZIM OS (e o Windows, se tiver)." \
+    || RESULTADO="Nao consegui reinstalar o menu. Seus arquivos continuam intactos. Tente a opcao de recuperar arquivos."
+  for d in run dev/pts dev sys proc; do umount "$ALVO/$d" 2>/dev/null || true; done
+  umount "$ALVO/boot/efi" 2>/dev/null || true
+  umount "$ALVO" 2>/dev/null || true
+  aviso "$RESULTADO"
+  ;;
+*"Conferir a saude"*)
+  SAIDA=$(e2fsck -n "$RAIZ" 2>&1 || true)
+  SMART=""
+  command -v smartctl >/dev/null 2>&1 && SMART=$(smartctl -H "$DEV" 2>/dev/null | grep -i "overall-health" || true)
+  aviso "Conferencia do disco $DEV (so olhei, nao mexi em nada):
+
+$SAIDA
+$SMART
+
+Se aparecer erro serio, recupere seus arquivos primeiro
+com a terceira opcao deste reparador."
+  ;;
+*"Recuperar meus arquivos"*)
+  if tem_grafico; then
+    DESTINO=$(zenity --file-selection --directory --title="Escolha onde guardar os arquivos recuperados" 2>/dev/null) || erro "Cancelado. Nada foi alterado."
+  else
+    printf 'Pasta de destino: ' >&2; read DESTINO
+  fi
+  [ -d "$DESTINO" ] || erro "Essa pasta nao existe. Nada foi alterado."
+  mkdir -p "$ALVO" "$DESTINO/zim-recuperado"
+  mount -o ro "$RAIZ" "$ALVO" || erro "Nao consegui abrir a particao do ZIM OS. Nada foi alterado."
+  rsync -a "$ALVO/home/" "$DESTINO/zim-recuperado/" 2>/dev/null || true
+  umount "$ALVO" 2>/dev/null || true
+  aviso "Arquivos recuperados para:
+
+$DESTINO/zim-recuperado
+
+O ZIM OS instalado nao foi alterado."
+  ;;
+*) erro "Opcao desconhecida. Nada foi alterado." ;;
+esac

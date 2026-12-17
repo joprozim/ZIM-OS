@@ -77,4 +77,17 @@ chmod +x config/hooks/live/*.hook.chroot config/hooks/*.chroot 2>/dev/null || tr
 chmod +x config/includes.chroot/lib/live/config/* 2>/dev/null || true
 chmod +x config/includes.chroot/etc/skel/Desktop/*.desktop 2>/dev/null || true
 
+# Entrada "Reparar meu ZIM OS" no menu de inicializacao da ISO
+for _cfg in "$BOOT_DST"/live.cfg.in "$BOOT_DST"/menu.cfg "$BOOT_DST"/isolinux.cfg; do
+  if [ -f "$_cfg" ] && ! grep -q "zim.recuperar" "$_cfg"; then
+    cat >> "$_cfg" <<'ZIMEOF'
+
+label reparar
+  menu label Reparar meu ZIM OS (consertar sem formatar)
+  kernel /live/vmlinuz
+  append initrd=/live/initrd.img boot=live components username=zim hostname=zim-os locales=pt_BR.UTF-8 keyboard-layouts=br quiet splash zim.recuperar=1
+ZIMEOF
+  fi
+done
+
 lb build noauto

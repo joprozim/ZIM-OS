@@ -23,3 +23,8 @@ if command -v plymouth-set-default-theme >/dev/null 2>&1; then
   plymouth-set-default-theme zim || plymouth-set-default-theme spinner || true
   update-initramfs -u || true
 fi
+# Fundo do menu de inicializacao (GRUB) gerado do vetor da marca
+if command -v rsvg-convert >/dev/null 2>&1; then
+  rsvg-convert -w 1920 -h 1080 /usr/share/zim-os/grub-theme/background.svg -o /usr/share/zim-os/grub-theme/background.png || true
+  rsvg-convert -w 64 -h 36 /usr/share/zim-os/grub-theme/select_c.svg -o /usr/share/zim-os/grub-theme/select_c.png || true
+fi

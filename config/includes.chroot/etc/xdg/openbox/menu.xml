@@ -14,6 +14,7 @@
 <item label="Saude do PC"><action name="Execute"><command>/usr/local/bin/zim-saude</command></action></item>
 <item label="Bloquear tela"><action name="Execute"><command>/usr/local/bin/zim-bloquear</command></action></item>
 <item label="Papel de parede"><action name="Execute"><command>/usr/local/bin/zim-papel-de-parede</command></action></item>
+<item label="Reparar meu ZIM OS"><action name="Execute"><command>xfce4-terminal -e sudo /usr/local/bin/zim-recuperar</command></action></item>
 <item label="Instalar ZIM OS"><action name="Execute"><command>xfce4-terminal -e sudo /usr/local/bin/zim-instalar</command></action></item>
 <separator/>
 <item label="Sair"><action name="Exit"/></item>

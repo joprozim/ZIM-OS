@@ -1,0 +1,29 @@
+# Tema do menu de inicializacao do ZIM OS
+title-text: "ZIM OS"
+title-color: "#35d9ff"
+title-font: "DejaVu Sans Bold 32"
+desktop-image: "background.png"
+desktop-color: "#071018"
+terminal-font: "DejaVu Sans 14"
++ boot_menu {
+    left = 25%
+    width = 50%
+    top = 32%
+    height = 45%
+    item_font = "DejaVu Sans 18"
+    item_color = "#cfe8ff"
+    selected_item_font = "DejaVu Sans Bold 18"
+    selected_item_color = "#071018"
+    selected_item_pixmap_style = "select_*.png"
+    item_height = 36
+    item_spacing = 8
+}
++ label {
+    top = 84%
+    left = 25%
+    width = 50%
+    align = "center"
+    text = "Use as setinhas e Enter para escolher"
+    color = "#7fb8d9"
+    font = "DejaVu Sans 14"
+}
