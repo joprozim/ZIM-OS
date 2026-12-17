@@ -27,7 +27,7 @@ JÁ FEZ
 [x] Atalhos de teclado para menu, comandos, arquivos e terminal adicionados.
 [x] Repositório de segurança Debian 13 configurado como trixie-security.
 [x] Firmware declarado na lista de pacotes do sistema.
-[x] Backend systemd do live-config selecionado explicitamente na lista de pacotes.
+[x] live-build configurado explicitamente com --initsystem systemd para gerar o backend correto do Debian Live.
 [x] Descoberta automática de firmware do live-build desativada para evitar
     consulta ao índice Contents-amd64.gz em caminho inexistente.
 [x] README e instruções de compilação atualizados.
@@ -40,7 +40,7 @@ NÃO FEZ / PRÓXIMAS ETAPAS
 [x] Workflow GitHub Actions criado para compilar a ISO em ambiente Debian 13 amd64.
 [ ] Executar e concluir com sucesso a primeira compilação em Debian 13 amd64.
 [x] Confirmado: a compilação passou da etapa do índice de firmware após a correção.
-[x] Corrigido conflito entre live-config-sysvinit/sysvinit-core e systemd-sysv selecionando live-config-systemd explicitamente.
+[ ] Corrigir conflito de backend: configurar --initsystem systemd no live-build e deixar que ele gere live.list.chroot.
 [ ] Corrigir eventuais novos erros apontados pelo live-build/Actions.
 [ ] Inicializar ISO em VM UEFI e BIOS.
 [ ] Verificar login, Openbox, painel, menu, terminal e arquivos.
@@ -63,9 +63,9 @@ REGRAS
 
 ESTADO DOS TESTES
 -----------------
-A compilação mais recente passou pela etapa do índice de firmware e instalou os pacotes principais, mas falhou ao resolver o backend de live-config: o APT selecionou live-config-sysvinit, que exige sysvinit-core e conflita com systemd-sysv. A lista agora seleciona live-config-systemd explicitamente. Esta correção ainda precisa ser validada por uma nova compilação. A configuração também mantém o repositório trixie-security e os pacotes firmware-linux e firmware-linux-free explícitos. A ISO ainda NÃO foi gerada, inicializada ou testada.
+A compilação mais recente passou pela etapa do índice de firmware e instalou os pacotes principais, mas falhou ao resolver o backend de live-config: o APT selecionou live-config-sysvinit, que exige sysvinit-core e conflita com systemd-sysv. A tentativa anterior adicionou live-config-systemd à lista personalizada, mas o live-build ainda selecionou live-config-sysvinit na etapa live-packages. A correção atual define --initsystem systemd no auto/config e remove os pacotes live-config/backend da lista personalizada para que o live-build gere a seleção correta. Ainda precisa ser validada por nova compilação. A configuração também mantém o repositório trixie-security e os pacotes firmware-linux e firmware-linux-free explícitos. A ISO ainda NÃO foi gerada, inicializada ou testada.
 
 ÚLTIMA ATUALIZAÇÃO
 ------------------
-2026-12-17 — Selecionado explicitamente live-config-systemd para evitar conflito com systemd-sysv. Desativada a descoberta automática de firmware do live-build;
+2026-12-17 — Definido --initsystem systemd no live-build e removidos live-config/backend da lista personalizada; desativada a descoberta automática de firmware do live-build;
 pacotes de firmware continuam explícitos na lista do ZIM OS.
