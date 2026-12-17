@@ -126,3 +126,6 @@ ETAPA 2 (2026-12-17, apos teste da 1.0 no VirtualBox, ISO de 1,17 GB):
 - Aguardando compilacao e teste; tamanho real so apos a ISO sair.
 - Compilacao #14 falhou exit 127: genisoimage/syslinux-utils removidos
   eram necessarios na etapa binaria. Restaurados para a #15.
+- Compilacao #15 SUCESSO (7m04s): artefato zim-os-gaming-amd64-iso
+  com 696 MB (antes 1,17 GB na 1.0). Abaixo da meta de 900 MB e perto
+  dos 650 MB. Falta o Noob testar barrinha/icones/instalador no VirtualBox.
