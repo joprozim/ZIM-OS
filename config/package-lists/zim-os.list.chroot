@@ -1,6 +1,7 @@
 # Core live system
 live-boot
 live-config
+live-config-systemd
 systemd-sysv
 sudo
 dbus
