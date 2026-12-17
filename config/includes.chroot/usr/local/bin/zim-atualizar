@@ -11,6 +11,7 @@ set -u
 
 REPO="joprozim/ZIM-OS"
 URL_VERSAO="https://raw.githubusercontent.com/$REPO/main/VERSION"
+URL_NOVIDADES="https://raw.githubusercontent.com/$REPO/main/NOVIDADES.md"
 URL_PACOTE="https://codeload.github.com/$REPO/tar.gz/refs/heads/main"
 ARQ_VERSAO="/usr/share/zim-os/version"
 
@@ -25,6 +26,56 @@ perguntar() {
     read -r resp
     case "$resp" in s|S|sim|SIM) return 0 ;; *) return 1 ;; esac
   fi
+}
+
+# Mostra as novidades da versao nova ANTES de atualizar e so continua
+# se a pessoa apertar "Atualizar agora". Sem explicacao escrita, nao
+# atualiza no escuro: avisa honestamente e para.
+mostrar_novidades() {
+  versao="$1"
+  arquivo=$(mktemp) || return 1
+  if ! wget -q --timeout=15 -O "$arquivo" "$URL_NOVIDADES" 2>/dev/null; then
+    rm -f "$arquivo"
+    avisar "Tem uma atualizacao nova (versao $versao), mas nao consegui baixar a explicacao do que chegou nela.\n\nPara voce nao atualizar no escuro, parei por aqui. Confira a internet e tente de novo."
+    return 1
+  fi
+  # Recorta so a secao da versao nova (de "## Versao X" ate o proximo "## ")
+  secao=$(mktemp) || { rm -f "$arquivo"; return 1; }
+  awk -v v="$versao" '
+    $0 ~ "^## Vers[^ ]* " v "([^0-9.]|$)" { dentro=1 }
+    dentro && /^## / && $0 !~ "^## Vers[^ ]* " v "([^0-9.]|$)" { exit }
+    dentro { print }
+  ' "$arquivo" > "$secao"
+  rm -f "$arquivo"
+  if [ ! -s "$secao" ]; then
+    rm -f "$secao"
+    avisar "Tem uma atualizacao nova (versao $versao), mas ela ainda nao tem explicacao escrita do que chegou.\n\nPara voce nao atualizar no escuro, parei por aqui. Tente de novo mais tarde."
+    return 1
+  fi
+  {
+    echo "Chegou uma atualizacao do ZIM OS!"
+    echo ""
+    echo "Leia com calma o que chegou, o que melhorou e quais problemas"
+    echo "foram arrumados. So atualize se voce quiser."
+    echo ""
+    cat "$secao"
+    echo ""
+    echo "Seus arquivos nao serao apagados. Quer atualizar agora?"
+  } > "$secao.txt"
+  mv "$secao.txt" "$secao"
+  if command -v zenity >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
+    zenity --text-info --title="Novidades do ZIM OS $versao" \
+      --width=640 --height=520 --filename="$secao" \
+      --ok-label="Atualizar agora" --cancel-label="Depois" 2>/dev/null
+    resultado=$?
+  else
+    cat "$secao"
+    printf 'Atualizar agora? [s/N] '
+    read -r resp
+    case "$resp" in s|S|sim|SIM) resultado=0 ;; *) resultado=1 ;; esac
+  fi
+  rm -f "$secao"
+  [ "$resultado" -eq 0 ]
 }
 
 avisar() {
@@ -52,7 +103,8 @@ echo "ZIM OS instalado: $ATUAL | disponivel: $NOVA"
 if [ "$ATUAL" = "$NOVA" ]; then
   perguntar "O ZIM OS ja esta na versao $ATUAL.\n\nQuer mesmo assim conferir as atualizacoes do Debian (seguranca e programas)?" || exit 0
 else
-  perguntar "Tem ZIM OS novo: $ATUAL -> $NOVA.\n\nVou baixar so os arquivos do ZIM (poucos KB), sem baixar a ISO e sem apagar seus arquivos.\n\nContinuar?" || exit 0
+  # Explica muito bem o que chegou ANTES de baixar/aplicar qualquer coisa.
+  mostrar_novidades "$NOVA" || exit 0
 
   TMP=$(mktemp -d) || exit 1
   trap 'rm -rf "$TMP"' EXIT INT TERM

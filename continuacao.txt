@@ -204,3 +204,28 @@ Autorizada pelo Noob. Implementado no codigo:
 [ ] Repositorio APT proprio assinado (zim-os-config): caminho futuro,
     precisa de hospedagem; hoje a fonte e este repo no GitHub.
 [ ] Compilacao e teste no VirtualBox (aguardando).
+
+ATUALIZACAO 2026-12-17 (novidades antes de atualizar, versao 1.6)
+------------------------------------------------------------------
+Pedido do Noob: antes de atualizar, explicar MUITO BEM o que chegou,
+as melhorias e os bugs arrumados, para a pessoa saber o que esta
+aceitando. Ele pensa em liberar para o publico um dia, deixando claro
+que fez com IA. Implementado no codigo:
+[x] NOVIDADES.md na raiz do repo (e copia em /usr/share/zim-os/),
+    em portugues simples, com historico real: 1.0, etapa 2
+    (barrinha/icones/instalador/ISO 696 MB), correcao do login
+    automatico, etapa 3 (logo/zram/Modo Jogo/firewall), etapa 4
+    (MangoHud/tema/boas-vindas), etapa 5 (backup/atualizador) e 1.6.
+[x] zim-atualizar baixa o NOVIDADES.md do GitHub, recorta a secao da
+    versao nova e mostra em janela legivel (zenity --text-info) com
+    botoes "Atualizar agora" / "Depois" ANTES de baixar/aplicar.
+    So aplica depois do sim. Sem secao escrita ou sem baixar a
+    explicacao, avisa honestamente e nao atualiza no escuro.
+[x] Aviso na barrinha (executor do tint2) agora tem clique que abre
+    o zim-atualizar (a explicacao), nao atualiza direto; tooltip
+    explica isso.
+[x] README registra: toda atualizacao futura precisa de entrada no
+    NOVIDADES.md antes de publicar; projeto criado com ajuda de IA
+    (transparencia pedida pelo Noob).
+[x] Versao 1.6 (VERSION e /usr/share/zim-os/version).
+[ ] Compilacao e teste no VirtualBox (aguardando).

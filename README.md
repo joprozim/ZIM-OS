@@ -4,7 +4,15 @@
 
 O ZIM OS é uma distribuição própria construída a partir do Debian 13 (Trixie). A base Debian fornece os pacotes e a infraestrutura; a ISO do ZIM OS inicializa diretamente no seu próprio sistema live, com identidade visual, sessão gráfica e configurações próprias. Não é um tema ou aplicativo instalado por cima de outro Linux.
 
-> **Estado atual:** estrutura e configurações iniciais versionadas. Ainda não existe ISO pronta. Os números de RAM e tamanho final são metas, não resultados medidos.
+> **Transparência:** o ZIM OS foi criado com ajuda de inteligência
+> artificial (IA), junto com o dono do projeto. Se você achar algum
+> problema, avise a gente para arrumarmos.
+>
+> **Regra de atualização:** toda atualização futura precisa de uma
+> entrada no [NOVIDADES.md](NOVIDADES.md), em português simples,
+> explicando o que chegou, as melhorias e os problemas arrumados,
+> **antes** de ser publicada. Sem explicação escrita, o atualizador
+> não atualiza no escuro.
 
 ## Identidade
 
@@ -148,12 +156,18 @@ Se aparecer `OK`, o download esta certinho. No Windows, use
 
 Depois de instalado, ninguém precisa baixar ISO nova a cada atualização:
 
-1. No menu (ou na barrinha), abra **Atualizar ZIM OS**.
-2. Ele confere a versão nova, baixa só os arquivos do ZIM OS que mudaram
-   (scripts, tema, menu — poucos KB), mostra a lista e pede confirmação.
+1. No menu (ou clicando no aviso da barrinha), abra **Atualizar ZIM OS**.
+2. Antes de qualquer coisa, ele mostra uma janela explicando muito bem
+   o que chegou na atualização (melhorias e problemas arrumados, do
+   arquivo [NOVIDADES.md](NOVIDADES.md)), com os botões **Atualizar
+   agora** e **Depois**. Nada é atualizado sem a pessoa aceitar, e se
+   a versão nova não tiver explicação escrita, ele avisa e não
+   atualiza no escuro.
+3. Aceitando, ele baixa só os arquivos do ZIM OS que mudaram
+   (scripts, tema, menu — poucos KB) e mostra a lista.
    Arquivos pessoais nunca são apagados, e os arquivos antigos do sistema
    ganham cópia de segurança em `~/.local/share/zim-atualizacao-backup/`.
-3. Em seguida ele oferece as atualizações do Debian pelo APT (segurança e
+4. Em seguida ele oferece as atualizações do Debian pelo APT (segurança e
    programas), pelos repositórios oficiais.
 
 A versão instalada fica em `/usr/share/zim-os/version` e aparece na
