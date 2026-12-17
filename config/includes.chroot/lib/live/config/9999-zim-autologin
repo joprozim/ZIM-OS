@@ -1,0 +1,21 @@
+#!/bin/sh
+# ZIM OS: garante login automatico no modo live.
+# O LightDM (PAM lightdm-autologin) so aceita autologin de usuario no
+# grupo nopasswdlogin; o live-config cria o usuario zim mas nao garante
+# esse grupo, entao caia na tela de senha (compilacao #16).
+set -e
+getent group nopasswdlogin >/dev/null 2>&1 || groupadd --system nopasswdlogin
+if ! id zim >/dev/null 2>&1; then
+  useradd -m -s /bin/bash -G sudo,nopasswdlogin,audio,video,plugdev,netdev zim
+  echo "zim:live" | chpasswd
+fi
+usermod -aG nopasswdlogin,sudo,audio,video,plugdev,netdev zim || true
+mkdir -p /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/20-zim-os.conf <<'CONF'
+[Seat:*]
+user-session=zim-openbox
+autologin-user=zim
+autologin-session=zim-openbox
+autologin-user-timeout=0
+CONF
+chmod +x /usr/local/bin/zim-session /usr/local/bin/zim-instalar /usr/local/bin/zim-papel-de-parede 2>/dev/null || true

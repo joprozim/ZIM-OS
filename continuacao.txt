@@ -138,3 +138,10 @@ ETAPA 2 (2026-12-17, apos teste da 1.0 no VirtualBox, ISO de 1,17 GB):
   zim, senha padrao do live-config: live (entrada automatica, sem
   digitar). Na ISO #15 nao ha usuario valido para tentar. Aguardando
   compilacao #16 e novo teste.
+- Teste do Noob da ISO #16: CONTINUOU pedindo usuario/senha. Causa
+  provavel: o PAM do LightDM (lightdm-autologin) so aceita login
+  automatico de usuario no grupo nopasswdlogin, e ninguem garantia
+  esse grupo para o zim. Correcao: componente live-config proprio
+  (9999-zim-autologin) cria/garante usuario zim, grupo nopasswdlogin,
+  senha live e reescreve a config do LightDM com autologin-session;
+  sessao chama o script via /bin/sh. Aguardando nova compilacao e teste.
