@@ -10,6 +10,24 @@ quiser, aperta **Depois** e nada muda no seu computador.
 > com o dono do projeto. Se você achar algum problema, avise a gente
 > para arrumarmos.
 
+## Versão 1.9 — Ver o log durante a instalação
+
+### O que chegou
+
+- Durante a instalação, embaixo da barra de progresso, agora tem o
+  botão **Ver log de instalação**. Clicando nele, aparece o log ao
+  vivo: as linhas reais do que o sistema está fazendo, etapa por
+  etapa, com rolagem automática. Clicando de novo, o log esconde.
+- Para quem não quer ver nada disso, nada muda: a tela continua
+  simples, só com a barra de progresso e a etapa atual. O log
+  começa escondido.
+- Quando a instalação termina, dá para **salvar o log** num arquivo
+  ou **copiar o log** para colar onde quiser, por exemplo para pedir
+  ajuda.
+- Se algo der errado, o log já abre sozinho na tela, com uma
+  explicação simples do que falhou, para a pessoa não ficar no
+  escuro.
+
 ## Versão 1.8 — Instalar manualmente, do seu jeito
 
 ### O que chegou

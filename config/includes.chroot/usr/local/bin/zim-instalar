@@ -6,6 +6,8 @@
 #    2) Instalar DO LADO DO WINDOWS (dual boot), sem apagar o Windows
 #    3) Manual (avancado): voce escolhe tamanhos do sistema, swap
 #       (particao ou arquivo), /home separado e onde fica a inicializacao
+#  Durante a instalacao: barra de progresso + etapa atual e botao
+#  "Ver log de instalacao" (log ao vivo, comeca escondido).
 #  Seguranca: se algo parecer arriscado, ele PARA e explica.
 #  Teste primeiro numa maquina virtual. Faca backup antes.
 #  ZIM_DRY_RUN=1 mostra o plano sem escrever nada no disco.
@@ -15,6 +17,10 @@ DRY=${ZIM_DRY_RUN:-0}
 LOGO=/usr/share/plymouth/themes/zim/logo.svg
 TITULO="Instalar o ZIM OS"
 ALVO=/mnt/zim-alvo
+LOG_INSTALACAO=/tmp/zim-instalacao.log
+STATUS_INSTALACAO=/tmp/zim-instalacao.status
+TELA_PROGRESSO_PID=""
+EXECUTANDO=0
 [ "$(id -u)" -eq 0 ] || { echo "Rode com sudo: sudo zim-instalar"; exit 1; }
 tem_grafico() { [ -n "${DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; }
 aviso() {
@@ -22,9 +28,53 @@ aviso() {
   else printf '%s\n' "$1"; fi
 }
 erro() {
-  if tem_grafico; then zenity --error --title="$TITULO" --width=520 --window-icon="$LOGO" --text="$1" 2>/dev/null || true
+  if [ "$EXECUTANDO" = "1" ]; then
+    # A tela de progresso mostra o log aberto com esta explicacao.
+    printf '@@ZIM_ERRO@@ %s\n' "$(printf '%s' "$1" | tr '\n' ' ')"
+    printf 'ERRO: %s\n' "$1"
+  elif tem_grafico; then zenity --error --title="$TITULO" --width=520 --window-icon="$LOGO" --text="$1" 2>/dev/null || true
   else printf 'ERRO: %s\n' "$1" >&2; fi
   exit 1
+}
+# Barra de progresso + etapa atual (a tela le estes marcadores do log)
+progresso() {
+  if [ -n "$TELA_PROGRESSO_PID" ]; then
+    printf '@@ZIM@@ %s|%s\n' "$1" "$2"
+  else
+    printf '[%s%%] %s\n' "$1" "$2"
+  fi
+}
+log_msg() { printf '%s\n' "$1"; }
+# Abre a tela de progresso e manda toda a saida dos comandos para o
+# arquivo de log que ela mostra ao vivo. Sem grafico, o log aparece
+# no proprio terminal.
+iniciar_tela_progresso() {
+  EXECUTANDO=1
+  : > "$LOG_INSTALACAO"
+  rm -f "$STATUS_INSTALACAO"
+  if tem_grafico && command -v python3 >/dev/null 2>&1 && [ -f /usr/local/bin/zim-instalar-progresso ] && python3 -c 'import gi' >/dev/null 2>&1; then
+    python3 /usr/local/bin/zim-instalar-progresso \
+      --log "$LOG_INSTALACAO" --status "$STATUS_INSTALACAO" >/dev/null 2>&1 &
+    TELA_PROGRESSO_PID=$!
+    exec >>"$LOG_INSTALACAO" 2>&1
+  fi
+  trap finalizar_tela_progresso EXIT
+}
+finalizar_tela_progresso() {
+  _codigo=$?
+  trap - EXIT
+  if [ "$_codigo" -eq 0 ]; then
+    printf '@@ZIM_SUCESSO@@ Instalacao concluida.\n'
+    printf 'sucesso\n' > "$STATUS_INSTALACAO"
+  else
+    printf 'A instalacao parou com codigo %s. Veja o log acima.\n' "$_codigo"
+    printf 'erro\n' > "$STATUS_INSTALACAO"
+  fi
+  # Espera a pessoa ver o resultado e salvar/copiar o log, se quiser.
+  if [ -n "$TELA_PROGRESSO_PID" ]; then
+    wait "$TELA_PROGRESSO_PID" 2>/dev/null || true
+  fi
+  exit "$_codigo"
 }
 pergunta() {
   if tem_grafico; then zenity --question --title="$TITULO" --width=520 --window-icon="$LOGO" --ok-label="Continuar" --cancel-label="Cancelar" --text="$1" 2>/dev/null
@@ -357,6 +407,12 @@ Usuario: $USUARIO"
   exit 0
 fi
 
+iniciar_tela_progresso
+progresso 5 "Preparando as particoes..."
+log_msg "=== Instalacao do ZIM OS ==="
+log_msg "Modo: $MODO | Disco: $DEV | Usuario: $USUARIO"
+log_msg "Log completo em $LOG_INSTALACAO"
+
 part_suffix() { case "$1" in *[0-9]) printf '%sp' "$1";; *) printf '%s' "$1";; esac; }
 
 [ -n "$BOOT_DEV" ] || BOOT_DEV=$DEV
@@ -428,30 +484,27 @@ else
   RAIZ=$(lsblk -n -o NAME,PARTLABEL "$DEV" | awk '$2=="ZIMOS"{print "/dev/"$1}' | tail -1)
   [ -n "$RAIZ" ] && [ -b "$RAIZ" ] || erro "A particao nova do ZIM OS nao apareceu. O Windows ja encolheu, mas nada dele foi apagado. Use o Reparar meu ZIM OS nesta ISO ou tente de novo."
 fi
+progresso 20 "Formatando as particoes novas..."
 mkfs.ext4 -F -L ZIMOS "$RAIZ"
 [ -n "$SWAP_PART" ] && mkswap -L ZIMSWAP "$SWAP_PART"
 [ -n "$HOME_PART" ] && mkfs.ext4 -F -L ZIMHOME "$HOME_PART"
 
+progresso 25 "Montando o disco de destino..."
 mkdir -p "$ALVO"
 mount "$RAIZ" "$ALVO"
 mkdir -p "$ALVO/boot/efi" "$ALVO/home"
 mount "$ESP" "$ALVO/boot/efi"
 [ -n "$HOME_PART" ] && mount "$HOME_PART" "$ALVO/home"
 
-copiar() {
-  echo "10"; echo "# Preparando as particoes..."
-  echo "20"; echo "# Copiando o ZIM OS (pode demorar alguns minutos)..."
-  rsync -aAX / "$ALVO/" \
-    --exclude=/proc/* --exclude=/sys/* --exclude=/dev/* --exclude=/run/* \
-    --exclude=/mnt/* --exclude=/media/* --exclude=/tmp/* --exclude=/live/* \
-    --exclude=/var/cache/apt/archives/*.deb >/dev/null 2>&1
-  echo "80"; echo "# Criando seu usuario e o menu de inicializacao..."
-}
-if tem_grafico; then
-  copiar | zenity --progress --title="$TITULO" --width=560 --window-icon="$LOGO" \
-    --text="Instalando o ZIM OS..." --percentage=0 --auto-close --no-cancel 2>/dev/null || true
-else copiar; fi
+progresso 30 "Copiando o ZIM OS (pode demorar alguns minutos)..."
+log_msg "Copiando os arquivos do sistema para $RAIZ ..."
+rsync -aAX --human-readable --info=progress2 / "$ALVO/" \
+  --exclude=/proc/* --exclude=/sys/* --exclude=/dev/* --exclude=/run/* \
+  --exclude=/mnt/* --exclude=/media/* --exclude=/tmp/* --exclude=/live/* \
+  --exclude=/var/cache/apt/archives/*.deb
+progresso 78 "Copia terminada. Configurando o sistema..."
 
+progresso 82 "Anotando os discos e o swap..."
 UUID=$(blkid -s UUID -o value "$RAIZ")
 EUUID=$(blkid -s UUID -o value "$ESP")
 printf "UUID=%s / ext4 defaults 0 1\nUUID=%s /boot/efi vfat umask=0077 0 1\n" "$UUID" "$EUUID" > "$ALVO/etc/fstab"
@@ -478,6 +531,7 @@ GRUB_DISABLE_OS_PROBER=false
 GRUB_DISTRIBUTOR="ZIM OS"
 EOF
 
+progresso 88 "Criando seu usuario e o menu de inicializacao..."
 for d in proc sys dev dev/pts run; do mount --bind /$d "$ALVO/$d"; done
 [ -d /sys/firmware/efi ] && mount --bind /sys/firmware/efi/efivars "$ALVO/sys/firmware/efi/efivars" 2>/dev/null || true
 chroot "$ALVO" /bin/sh -c "
@@ -489,12 +543,17 @@ chroot "$ALVO" /bin/sh -c "
   grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id='ZIM OS' --removable 2>/dev/null || true
   update-grub
 " || erro "A copia terminou, mas o menu de inicializacao falhou. Use a opcao Reparar meu ZIM OS nesta ISO para consertar sem formatar."
+progresso 96 "Terminando e desmontando os discos..."
 for d in run dev/pts dev sys proc; do umount "$ALVO/$d" 2>/dev/null || true; done
 umount "$ALVO/boot/efi" 2>/dev/null || true
 umount "$ALVO/home" 2>/dev/null || true
 umount "$ALVO" 2>/dev/null || true
 
-if [ "$MODO" = "manual" ]; then
+progresso 100 "Instalacao concluida!"
+log_msg "Pronto! Tire o pendrive/ISO e reinicie o computador."
+if [ -n "$TELA_PROGRESSO_PID" ]; then
+  : # a tela de progresso mostra o sucesso e oferece salvar/copiar o log
+elif [ "$MODO" = "manual" ]; then
   aviso "Pronto! O ZIM OS foi instalado do seu jeito (manual).
 
 Sistema: $RAIZ_GB GB. Swap: $SWAP_TEXTO.

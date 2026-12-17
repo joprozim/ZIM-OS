@@ -92,6 +92,8 @@ librsvg2-bin
 # Etapa 4
 mangohud
 zenity
+# Tela de progresso do instalador com botao Ver log de instalacao
+python3-gi
 light-locker
 lm-sensors
 

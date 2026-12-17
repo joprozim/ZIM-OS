@@ -185,7 +185,7 @@ configurações para uma pasta ou pendrive escolhido, e restaura depois
 com confirmação, sem apagar nada.
 
 
-## Instalar: automático, do lado do Windows ou manual (1.8)
+## Instalar: automático, do lado do Windows ou manual (1.9)
 
 O instalador do ZIM OS é próprio, bonito e em português simples, com
 três opções, como nos instaladores conhecidos:
@@ -205,6 +205,13 @@ três opções, como nos instaladores conhecidos:
    Antes de aplicar, um resumo final mostra exatamente o que vai
    acontecer; apagar um disco com Windows exige digitar
    **APAGAR WINDOWS**.
+
+Durante a instalação, a tela mostra a barra de progresso e a etapa
+atual, com um botão **Ver log de instalação** embaixo: clicando nele,
+aparece o log ao vivo do que está sendo instalado (clicando de novo,
+esconde; ele começa escondido para a tela ficar simples). Ao terminar,
+dá para salvar ou copiar o log; se algo der errado, o log abre sozinho
+com uma explicação simples do que falhou.
 
 Se algo parecer arriscado ou não couber, o instalador para e explica,
 sem forçar. Faça backup antes e teste em máquina virtual primeiro:

@@ -279,3 +279,29 @@ opcional, swap conforme RAM (arquivo ou particao).
     particao+home, manual apagar arquivo swap, sistema 5 GB
     barrado, automatico, dual BETA voltar). Sem disco real.
 [ ] Compilacao no GitHub e teste real no VirtualBox (aguardando).
+
+ATUALIZACAO 2026-12-17 (versao 1.9 - ver log de instalacao)
+------------------------------------------------------------
+Pedido do Noob: durante a instalacao, botao "Ver log de instalacao"
+embaixo da barra de progresso, mostrando o log ao vivo; clicar de
+novo esconde. Transparencia para quem esta instalando.
+[x] Novo zim-instalar-progresso (GTK leve via python3-gi): barra +
+    etapa atual sempre visiveis, log escondido no comeco, botao
+    Ver/Esconder log, rolagem automatica, janela nao fecha no meio
+    da instalacao (avisa que nao cancela).
+[x] zim-instalar: apos as confirmacoes, toda a saida dos comandos
+    vai para /tmp/zim-instalacao.log; marcadores de progresso por
+    fase (particoes 5%, formatar 20%, montar 25%, copia 30-78% com
+    percentual real do rsync, configurar 82%, usuario/menu 88%,
+    terminar 96-100%). Saiu o zenity --progress da copia.
+[x] Fim: sucesso ou erro oferecem Salvar log / Copiar log; no erro
+    o log abre sozinho com a explicacao simples (erro() durante a
+    execucao manda a mensagem para a tela; trap EXIT grava status).
+    Sem grafico, o log aparece no terminal.
+[x] Pacote python3-gi na lista. NOVIDADES.md 1.9 + README, versao
+    1.9 (VERSION e /usr/share/zim-os/version).
+[x] Teste: sh -n OK; py_compile + autoteste do progresso OK;
+    simulacao de log/erro (marcadores, status, texto limpo sem
+    marcadores) OK; dry-run do instalador com stubs OK. Sem disco
+    real, sem tela grafica aqui.
+[ ] Compilacao no GitHub e teste real no VirtualBox (aguardando).

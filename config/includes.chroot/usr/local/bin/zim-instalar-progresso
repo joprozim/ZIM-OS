@@ -1,0 +1,332 @@
+#!/usr/bin/env python3
+# Tela de progresso do instalador do ZIM OS.
+# Mostra a barra e a etapa atual sempre; o log de instalacao comeca
+# escondido e aparece ao clicar em "Ver log de instalacao" (clicar de
+# novo esconde). O log e o arquivo real que o instalador escreve,
+# lido ao vivo, sem travar a instalacao.
+import argparse
+import os
+import re
+import sys
+
+MARCADOR = "@@ZIM@@"
+MARCADOR_ERRO = "@@ZIM_ERRO@@"
+MARCADOR_SUCESSO = "@@ZIM_SUCESSO@@"
+
+
+def interpretar_linha(linha):
+    """Classifica uma linha do log. Retorna (tipo, dados)."""
+    linha = linha.rstrip("\n").rstrip("\r")
+    if linha.startswith(MARCADOR):
+        resto = linha[len(MARCADOR):].strip()
+        pct, _, etapa = resto.partition("|")
+        try:
+            pct = max(0, min(100, int(pct.strip())))
+        except ValueError:
+            pct = None
+        return ("progresso", (pct, etapa.strip()))
+    if linha.startswith(MARCADOR_ERRO):
+        return ("erro", linha[len(MARCADOR_ERRO):].strip())
+    if linha.startswith(MARCADOR_SUCESSO):
+        return ("sucesso", linha[len(MARCADOR_SUCESSO):].strip())
+    return ("log", linha)
+
+
+def texto_limpo_do_log(caminho):
+    """Log para salvar/copiar: sem marcadores internos, com as etapas."""
+    partes = []
+    try:
+        with open(caminho, "r", encoding="utf-8", errors="replace") as f:
+            for linha in f:
+                tipo, dados = interpretar_linha(linha)
+                if tipo == "progresso":
+                    pct, etapa = dados
+                    partes.append("[%s%%] %s" % (pct if pct is not None else "?", etapa))
+                elif tipo == "erro":
+                    partes.append("ERRO: " + dados)
+                elif tipo == "sucesso":
+                    partes.append("SUCESSO: " + dados)
+                else:
+                    partes.append(dados)
+    except OSError:
+        return ""
+    return "\n".join(partes) + ("\n" if partes else "")
+
+
+def autoteste():
+    assert interpretar_linha("@@ZIM@@ 42|Copiando arquivos") == ("progresso", (42, "Copiando arquivos"))
+    assert interpretar_linha("@@ZIM@@ 250|Quase la")[1][0] == 100
+    assert interpretar_linha("@@ZIM_ERRO@@ Disco cheio") == ("erro", "Disco cheio")
+    assert interpretar_linha("linha comum do rsync") == ("log", "linha comum do rsync")
+    print("autoteste OK")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--log", default="/tmp/zim-instalacao.log")
+    ap.add_argument("--status", default="/tmp/zim-instalacao.status")
+    ap.add_argument("--autoteste", action="store_true")
+    args = ap.parse_args()
+    if args.autoteste:
+        return autoteste()
+
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk, GLib, Gdk
+
+    estado = {
+        "pos": 0,
+        "resto": "",
+        "terminou": False,
+        "resultado": None,
+        "mensagem_erro": "",
+        "log_visivel": False,
+    }
+
+    janela = Gtk.Window(title="Instalar o ZIM OS")
+    janela.set_default_size(620, 300)
+    janela.set_border_width(14)
+    caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    janela.add(caixa)
+
+    titulo = Gtk.Label()
+    titulo.set_markup("<b><big>Instalando o ZIM OS</big></b>")
+    titulo.set_xalign(0)
+    caixa.pack_start(titulo, False, False, 0)
+
+    etapa_label = Gtk.Label(label="Preparando...")
+    etapa_label.set_xalign(0)
+    etapa_label.set_line_wrap(True)
+    caixa.pack_start(etapa_label, False, False, 0)
+
+    barra = Gtk.ProgressBar()
+    barra.set_show_text(True)
+    barra.set_text("0%")
+    caixa.pack_start(barra, False, False, 0)
+
+    # Log: comeca escondido, para a tela ficar simples.
+    rolagem = Gtk.ScrolledWindow()
+    rolagem.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+    rolagem.set_min_content_height(220)
+    visao = Gtk.TextView()
+    visao.set_editable(False)
+    visao.set_cursor_visible(False)
+    visao.set_monospace(True)
+    visao.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+    buffer_log = visao.get_buffer()
+    rolagem.add(visao)
+    caixa.pack_start(rolagem, True, True, 0)
+    rolagem.set_no_show_all(True)
+    rolagem.hide()
+
+    botoes = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    caixa.pack_start(botoes, False, False, 0)
+
+    botao_log = Gtk.Button(label="Ver log de instalação")
+    botoes.pack_start(botao_log, False, False, 0)
+
+    botao_salvar = Gtk.Button(label="Salvar log")
+    botao_copiar = Gtk.Button(label="Copiar log")
+    botao_fechar = Gtk.Button(label="Fechar")
+    for b in (botao_salvar, botao_copiar, botao_fechar):
+        b.set_no_show_all(True)
+        b.hide()
+        botoes.pack_start(b, False, False, 0)
+
+    aviso_label = Gtk.Label(label="")
+    aviso_label.set_xalign(0)
+    aviso_label.set_line_wrap(True)
+    caixa.pack_start(aviso_label, False, False, 0)
+
+    def mostrar_log(mostrar):
+        estado["log_visivel"] = mostrar
+        if mostrar:
+            rolagem.show()
+            botao_log.set_label("Esconder log")
+            janela.resize(720, 560)
+            rolar_para_o_fim()
+        else:
+            rolagem.hide()
+            botao_log.set_label("Ver log de instalação")
+            janela.resize(620, 300)
+
+    def rolar_para_o_fim():
+        fim = buffer_log.get_end_iter()
+        visao.scroll_to_iter(fim, 0.0, False, 0.0, 1.0)
+
+    def acrescentar(texto):
+        if not texto:
+            return
+        buffer_log.insert(buffer_log.get_end_iter(), texto)
+        # Nao deixar o log na tela crescer sem fim em PC fraco:
+        # mantem as ultimas ~4000 linhas (o arquivo guarda tudo).
+        linhas = buffer_log.get_line_count()
+        if linhas > 4500:
+            inicio = buffer_log.get_start_iter()
+            corte = buffer_log.get_iter_at_line(linhas - 4000)
+            buffer_log.delete(inicio, corte)
+        if estado["log_visivel"]:
+            GLib.idle_add(rolar_para_o_fim)
+
+    def definir_progresso(pct, etapa):
+        if etapa:
+            etapa_label.set_text(etapa)
+        if pct is not None:
+            barra.set_fraction(pct / 100.0)
+            barra.set_text("%d%%" % pct)
+
+    def terminar(resultado):
+        if estado["terminou"]:
+            return
+        estado["terminou"] = True
+        estado["resultado"] = resultado
+        for b in (botao_salvar, botao_copiar, botao_fechar):
+            b.show()
+        if resultado == "sucesso":
+            definir_progresso(100, "Instalação concluída!")
+            aviso_label.set_text(
+                "Pronto! Tire o pendrive/ISO e reinicie o computador. "
+                "Se quiser, salve ou copie o log antes de fechar.")
+        else:
+            etapa_label.set_text("A instalação parou por causa de um problema.")
+            explicacao = estado["mensagem_erro"] or (
+                "Algo deu errado durante a instalação. O log abaixo mostra "
+                "o que aconteceu; salve ou copie ele para pedir ajuda.")
+            aviso_label.set_text(explicacao)
+            mostrar_log(True)
+
+    def ler_novidades():
+        # Le so o que entrou de novo no arquivo de log.
+        try:
+            tamanho = os.path.getsize(args.log)
+        except OSError:
+            tamanho = 0
+        if tamanho < estado["pos"]:
+            estado["pos"] = 0
+        if tamanho > estado["pos"]:
+            try:
+                with open(args.log, "r", encoding="utf-8", errors="replace") as f:
+                    f.seek(estado["pos"])
+                    dados = f.read()
+                    estado["pos"] = f.tell()
+            except OSError:
+                dados = ""
+            dados = estado["resto"] + dados.replace("\r\n", "\n").replace("\r", "\n")
+            linhas = dados.split("\n")
+            estado["resto"] = linhas.pop()
+            texto_log = []
+            for linha in linhas:
+                tipo, info = interpretar_linha(linha)
+                if tipo == "progresso":
+                    definir_progresso(info[0], info[1])
+                    texto_log.append("[%s%%] %s" % (info[0], info[1]))
+                elif tipo == "erro":
+                    estado["mensagem_erro"] = info
+                    texto_log.append("ERRO: " + info)
+                elif tipo == "sucesso":
+                    texto_log.append("SUCESSO: " + info)
+                elif linha.strip():
+                    # Percentual do rsync vira progresso da copia (30-75%).
+                    m = re.search(r"(\d{1,3})%", linha)
+                    if m and "Copiando" in etapa_label.get_text():
+                        pct_copia = min(100, int(m.group(1)))
+                        definir_progresso(30 + pct_copia * 45 // 100, None)
+                    texto_log.append(linha)
+            if texto_log:
+                acrescentar("\n".join(texto_log) + "\n")
+        # O instalador avisa o fim escrevendo o arquivo de status.
+        if not estado["terminou"] and os.path.exists(args.status):
+            try:
+                with open(args.status, "r", encoding="utf-8", errors="replace") as f:
+                    resultado = f.read().strip()
+            except OSError:
+                resultado = ""
+            if resultado in ("sucesso", "erro"):
+                # Ultima leitura para nao perder as linhas finais.
+                ler_novidades_finais()
+                terminar(resultado)
+                return False
+        return not estado["terminou"]
+
+    def ler_novidades_finais():
+        try:
+            with open(args.log, "r", encoding="utf-8", errors="replace") as f:
+                f.seek(estado["pos"])
+                dados = estado["resto"] + f.read().replace("\r\n", "\n").replace("\r", "\n")
+                estado["pos"] = f.tell()
+        except OSError:
+            return
+        estado["resto"] = ""
+        texto_log = []
+        for linha in dados.split("\n"):
+            if not linha.strip():
+                continue
+            tipo, info = interpretar_linha(linha)
+            if tipo == "progresso":
+                definir_progresso(info[0], info[1])
+                texto_log.append("[%s%%] %s" % (info[0], info[1]))
+            elif tipo == "erro":
+                estado["mensagem_erro"] = info
+                texto_log.append("ERRO: " + info)
+            elif tipo == "sucesso":
+                texto_log.append("SUCESSO: " + info)
+            else:
+                texto_log.append(linha)
+        if texto_log:
+            acrescentar("\n".join(texto_log) + "\n")
+
+    def ao_clicar_log(_botao):
+        mostrar_log(not estado["log_visivel"])
+
+    def ao_salvar(_botao):
+        dialogo = Gtk.FileChooserDialog(
+            title="Salvar o log de instalação", parent=janela,
+            action=Gtk.FileChooserAction.SAVE)
+        dialogo.add_buttons("Cancelar", Gtk.ResponseType.CANCEL,
+                            "Salvar", Gtk.ResponseType.OK)
+        dialogo.set_current_name("zim-instalacao.log")
+        dialogo.set_do_overwrite_confirmation(True)
+        if dialogo.run() == Gtk.ResponseType.OK:
+            destino = dialogo.get_filename()
+            try:
+                with open(destino, "w", encoding="utf-8") as f:
+                    f.write(texto_limpo_do_log(args.log))
+                aviso_label.set_text("Log salvo em: " + destino)
+            except OSError as exc:
+                aviso_label.set_text("Não consegui salvar o log: %s" % exc)
+        dialogo.destroy()
+
+    def ao_copiar(_botao):
+        texto = texto_limpo_do_log(args.log)
+        if len(texto) > 500000:
+            texto = texto[-500000:]
+            aviso_label.set_text("Log copiado (parte final, porque ele é bem grande).")
+        else:
+            aviso_label.set_text("Log copiado. É só colar onde quiser.")
+        Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(texto, -1)
+
+    def ao_fechar_janela(_janela, _evento):
+        if not estado["terminou"]:
+            aviso_label.set_text(
+                "A instalação ainda está acontecendo. Espere ela terminar; "
+                "fechar esta janela agora não cancela a instalação.")
+            return True
+        return False
+
+    botao_log.connect("clicked", ao_clicar_log)
+    botao_salvar.connect("clicked", ao_salvar)
+    botao_copiar.connect("clicked", ao_copiar)
+    botao_fechar.connect("clicked", lambda _b: janela.destroy())
+    janela.connect("delete-event", ao_fechar_janela)
+    janela.connect("destroy", Gtk.main_quit)
+
+    janela.show_all()
+    rolagem.hide()
+    GLib.timeout_add(200, ler_novidades)
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
