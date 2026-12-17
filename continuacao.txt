@@ -63,9 +63,9 @@ REGRAS
 
 ESTADO DOS TESTES
 -----------------
-A compilação mais recente passou pela etapa do índice de firmware e instalou os pacotes principais, mas falhou ao resolver o backend de live-config: o APT selecionou live-config-sysvinit, que exige sysvinit-core e conflita com systemd-sysv. A tentativa anterior adicionou live-config-systemd à lista personalizada, mas o live-build ainda selecionou live-config-sysvinit na etapa live-packages. A correção atual define --initsystem systemd no auto/config e remove os pacotes live-config/backend da lista personalizada para que o live-build gere a seleção correta. Ainda precisa ser validada por nova compilação. A configuração também mantém o repositório trixie-security e os pacotes firmware-linux e firmware-linux-free explícitos. A ISO ainda NÃO foi gerada, inicializada ou testada.
+A compilação mais recente passou pela etapa do índice de firmware e instalou os pacotes principais, mas falhou ao resolver o backend de live-config: o APT selecionou live-config-sysvinit, que exige sysvinit-core e conflita com systemd-sysv. A tentativa anterior adicionou live-config-systemd à lista personalizada, mas o live-build ainda selecionou live-config-sysvinit na etapa live-packages. A correção atual define --initsystem systemd no auto/config e remove os pacotes live-config/backend da lista personalizada. O build passou do conflito de init, mas falhou na etapa binária porque esta versão do live-build rejeitou `--debian-installer none`; a configuração agora omite essa opção, pois o padrão do live-build é não incluir instalador. Ainda precisa ser validada por nova compilação. A configuração também mantém o repositório trixie-security e os pacotes firmware-linux e firmware-linux-free explícitos. A ISO ainda NÃO foi gerada, inicializada ou testada.
 
 ÚLTIMA ATUALIZAÇÃO
 ------------------
-2026-12-17 — Definido --initsystem systemd no live-build e removidos live-config/backend da lista personalizada; desativada a descoberta automática de firmware do live-build;
+2026-12-17 — Removido --debian-installer none após erro `flavour none not supported`; padrão do live-build já omite instalador. Definido --initsystem systemd e removidos live-config/backend da lista personalizada; desativada a descoberta automática de firmware do live-build;
 pacotes de firmware continuam explícitos na lista do ZIM OS.
