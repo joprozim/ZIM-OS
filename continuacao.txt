@@ -39,7 +39,7 @@ NÃO FEZ / PRÓXIMAS ETAPAS
 [ ] Completar identidade visual com tema GTK, ícones e cursor consistentes.
 [x] Workflow GitHub Actions criado para compilar a ISO em ambiente Debian 13 amd64.
 [ ] Executar e concluir com sucesso a primeira compilação em Debian 13 amd64.
-[ ] Confirmar que a correção do índice de firmware permite avançar no build.
+[x] Confirmado: a compilação passou da etapa do índice de firmware após a correção.
 [x] Corrigido conflito entre live-config-sysvinit/sysvinit-core e systemd-sysv selecionando live-config-systemd explicitamente.
 [ ] Corrigir eventuais novos erros apontados pelo live-build/Actions.
 [ ] Inicializar ISO em VM UEFI e BIOS.
@@ -63,13 +63,7 @@ REGRAS
 
 ESTADO DOS TESTES
 -----------------
-A compilação mais recente passou pela etapa de descoberta de firmware e instalou os pacotes principais, mas falhou ao resolver o backend de live-config: o APT selecionou live-config-sysvinit, que exige sysvinit-core e conflita com systemd-sysv. A lista agora seleciona live-config-systemd explicitamente. Esta correção ainda precisa ser validada por uma nova compilação. A compilação anterior instalou o sistema base e acessou corretamente
-trixie-security. Depois falhou porque o live-build tentou baixar
-Contents-amd64.gz do caminho antigo no nível da distribuição, que retorna
-404. A configuração agora desativa apenas essa descoberta automática de
-firmware; os pacotes firmware-linux e firmware-linux-free permanecem
-declarados na lista do sistema. A nova compilação ainda precisa confirmar
-essa correção. A ISO ainda NÃO foi gerada, inicializada ou testada.
+A compilação mais recente passou pela etapa do índice de firmware e instalou os pacotes principais, mas falhou ao resolver o backend de live-config: o APT selecionou live-config-sysvinit, que exige sysvinit-core e conflita com systemd-sysv. A lista agora seleciona live-config-systemd explicitamente. Esta correção ainda precisa ser validada por uma nova compilação. A configuração também mantém o repositório trixie-security e os pacotes firmware-linux e firmware-linux-free explícitos. A ISO ainda NÃO foi gerada, inicializada ou testada.
 
 ÚLTIMA ATUALIZAÇÃO
 ------------------
