@@ -1,0 +1,73 @@
+# ZIM OS — compact dark panel with cyan accents.
+# Installed as /etc/xdg/tint2/tint2rc
+
+panel_monitor = all
+panel_position = bottom center horizontal
+panel_size = 96% 38
+panel_margin = 0 8
+panel_padding = 8 4 8
+panel_background_id = 1
+panel_items = TSC
+panel_dock = 0
+panel_pivot_struts = 0
+wm_menu = 1
+panel_layer = top
+panel_urgent_blink = 1
+panel_font = Cantarell 9
+panel_tooltip = 1
+mouse_left = toggle_iconify
+mouse_middle = close
+mouse_right = toggle
+mouse_scroll_up = toggle
+mouse_scroll_down = iconify
+
+# Backgrounds
+rounded = 8
+border_width = 1
+background_color = #101522 92
+border_color = #263449 100
+background_color_hover = #172438 100
+border_color_hover = #35d9ff 100
+background_color_pressed = #1b2b43 100
+border_color_pressed = #35d9ff 100
+
+# Taskbar
+taskbar_mode = multi_desktop
+taskbar_padding = 4 2 4
+taskbar_background_id = 0
+taskbar_active_background_id = 2
+taskbar_name = 0
+taskbar_name_font = Cantarell 9
+taskbar_name_active_font = Cantarell Bold 9
+taskbar_name_font_color = #aab6ca 100
+taskbar_name_active_font_color = #35d9ff 100
+taskbar_name_active_background_id = 2
+
+# Clock
+time1_format = %H:%M
+time2_format = %d/%m
+time1_font = Cantarell Bold 10
+time2_font = Cantarell 8
+time1_font_color = #f2f6ff 100
+time2_font_color = #8d9bb2 100
+clock_padding = 8 0
+clock_background_id = 0
+clock_tooltip = %A, %d de %B de %Y
+
+# Launcher and task icons
+launcher_padding = 5 4 5
+launcher_background_id = 0
+launcher_icon_size = 24
+task_icon_size = 22
+task_text = 1
+task_centered = 1
+task_padding = 6 3 6
+task_font = Cantarell 9
+task_font_color = #dce6f5 100
+task_active_font_color = #35d9ff 100
+
+# System tray
+systray_padding = 6 3 6
+systray_background_id = 0
+systray_icon_size = 20
+systray_icon_asb = 100 0 0
