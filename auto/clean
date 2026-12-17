@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Execute como root: sudo ./auto/clean" >&2
+  exit 1
+fi
+ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$ROOT_DIR"
+lb clean --purge
