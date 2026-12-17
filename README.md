@@ -1,185 +1,221 @@
-# ZIM OS
+<p align="center">
+  <img src="assets/logo.svg" alt="ZIM OS Gaming" width="520">
+</p>
 
-**Uma distribuição Linux gamer, leve e prática, baseada em Debian.**
+<h1 align="center">ZIM OS</h1>
 
-O ZIM OS é uma distribuição própria construída a partir do Debian 13 (Trixie). A base Debian fornece os pacotes e a infraestrutura; a ISO do ZIM OS inicializa diretamente no seu próprio sistema live, com identidade visual, sessão gráfica e configurações próprias. Não é um tema ou aplicativo instalado por cima de outro Linux.
+<p align="center">
+  <strong>Um Linux gamer leve, feito para computador fraco rodar liso.</strong>
+</p>
+
+<p align="center">
+  <img alt="Base Debian 13" src="https://img.shields.io/badge/base-Debian%2013-A81D33?style=flat-square">
+  <img alt="Arquitetura amd64" src="https://img.shields.io/badge/arquitetura-amd64-35d9ff?style=flat-square">
+  <img alt="Versão 1.6" src="https://img.shields.io/badge/vers%C3%A3o-1.6-35d9ff?style=flat-square">
+  <img alt="Estado em desenvolvimento" src="https://img.shields.io/badge/estado-em%20desenvolvimento-f2c94c?style=flat-square">
+</p>
+
+O **ZIM OS** é um sistema operacional Linux próprio, baseado no
+**Debian 13 (Trixie)** e pensado para quem tem um computador modesto, mas
+quer uma área de trabalho bonita, rápida e preparada para jogar. Ele não é
+um tema instalado por cima de outro Linux: a ISO inicia diretamente no
+sistema live do ZIM OS, com identidade visual, sessão gráfica e
+configurações próprias.
 
 > **Transparência:** o ZIM OS foi criado com ajuda de inteligência
 > artificial (IA), junto com o dono do projeto. Se você achar algum
 > problema, avise a gente para arrumarmos.
->
-> **Regra de atualização:** toda atualização futura precisa de uma
-> entrada no [NOVIDADES.md](NOVIDADES.md), em português simples,
-> explicando o que chegou, as melhorias e os problemas arrumados,
-> **antes** de ser publicada. Sem explicação escrita, o atualizador
-> não atualiza no escuro.
 
-## Identidade
+## Nossas metas
 
-- **Nome:** ZIM OS
-- **Edição:** Gaming
-- **Base:** Debian 13 (Trixie), arquitetura amd64
-- **Interface:** Openbox + Tint2 + Rofi
-- **Visual:** fundo escuro, linhas geométricas e acentos ciano
-- **Idioma padrão pretendido:** Português do Brasil
-
-## O que já está configurado
-
-- Wallpaper vetorial próprio em `/usr/share/backgrounds/zim-os/zim-gaming.svg`.
-- Tema Rofi escuro/neon para busca de aplicativos, comandos e janelas.
-- Sessão LightDM chamada **ZIM OS Gaming**, iniciando Openbox.
-- Atalhos: Super+D (aplicativos), Super+R (comandos), Super+E (arquivos) e Super+Enter (terminal).
-- Inicialização do wallpaper, compositor, painel e indicador de rede.
-- Pacotes de firmware declarados explicitamente na lista do sistema.
-
-Essas configurações foram adicionadas ao repositório, mas ainda precisam ser validadas dentro de uma ISO inicializada.
-
-## Metas de engenharia
-
-| Área | Meta |
+| Meta | Objetivo |
 |---|---|
-| RAM em repouso | abaixo de 1 GB em hardware de referência |
-| Responsividade | interface fluida em computadores modestos |
-| Segurança | manter atualizações e proteções essenciais |
-| Aplicativos | navegador, arquivos, terminal e ferramentas de sistema |
-| Jogos | preparar suporte a Mesa/Vulkan e controles; jogos serão opcionais |
-| Instalação | gerar ISO live inicializável e documentar instalação |
+| **Memória RAM** | Usar menos de **900 MB** em repouso. É uma meta do projeto, ainda sendo medida e otimizada. |
+| **Tamanho da ISO** | Caminhar para cerca de **650 MB**, sem tirar o que o sistema precisa para funcionar bem. |
+| **Desempenho** | Interface lisa em computador fraco, com pouco uso de processador e memória. |
+| **Jogos** | Drivers de vídeo, GameMode e ferramentas de jogo prontas ou fáceis de instalar. |
+| **Facilidade** | Português do Brasil, visual familiar e explicações simples antes de qualquer atualização. |
 
-O consumo real depende de drivers, GPU, serviços, memória compartilhada, navegador e aplicativos abertos. Não prometemos um número até medi-lo em uma máquina virtual e em hardware real.
+### Números já medidos
 
-## Estrutura
+- A primeira ISO tinha **1,17 GB**.
+- Depois do primeiro enxugamento, uma ISO medida ficou com **696 MB**.
+- Uma compilação posterior, já com logo de inicialização e novos
+  recursos, ficou com **761 MB**.
 
-```
-.
-├── README.md
-├── continuacao.txt
-├── auto/
-│   ├── config
-│   ├── build
-│   └── clean
-└── config/
-    ├── package-lists/
-    └── includes.chroot/
-        ├── etc/
-        │   ├── lightdm/
-        │   └── xdg/
-        └── usr/share/
-            ├── backgrounds/zim-os/
-            ├── rofi/themes/
-            └── xsessions/
-```
+Ou seja: a meta de aproximadamente 650 MB ainda está aberta. A gente não
+promete número sem medir.
 
-## Construir a ISO
+## O que o ZIM OS já tem
 
-### Compilação automática pelo GitHub Actions
+### Área de trabalho
 
-O repositório inclui o workflow `.github/workflows/build-iso.yml`. Na página do GitHub, abra **Actions**, selecione **Build ZIM OS ISO** e use **Run workflow** para iniciar manualmente. O workflow executa diretamente na máquina virtual Ubuntu do GitHub Actions (sem container Docker), instala `live-build` e `debootstrap`, e roda a configuração e a compilação com privilégios de administrador.
+- **Barrinha inferior** com botão Menu, atalhos, janelas abertas,
+  internet, bateria e relógio.
+- **Ícones na área de trabalho**: Arquivos, Navegador, Terminal e
+  Instalar ZIM OS.
+- **Menu iniciar** mais bonito, com jogos, saúde do PC e bloqueio de tela.
+- **Tema próprio do ZIM OS**, escuro com detalhes ciano.
+- **Tela de boas-vindas** em português na primeira entrada.
+- **4 papéis de parede leves**, com opção no menu para trocar.
+- **Logo do ZIM OS na inicialização**, com carregamento e sem aquele
+  monte de linhas de comando na tela.
 
+### Desempenho e jogos
 
-O `auto/config` define explicitamente `--initsystem systemd` e deixa de passar `--debian-installer none`: o live-build já usa como padrão uma imagem sem instalador. Isso evita a etapa binária que rejeitou a variante `none` nesta versão instalada no runner.
+- **Botão Modo Jogo**, para deixar o computador focado no jogo.
+- **zram**, para ajudar a memória RAM a “esticar” em computador fraco.
+- **Proteção anti-travamento** quando a memória enche de verdade.
+- **MangoHud**: aperte `Shift+F12` no jogo para ver o FPS.
+- Ajustes prontos para **Proton/Steam**.
+- **Steam, Lutris e Heroic com 1 clique** no menu. Eles só são baixados
+  se você confirmar, para a ISO continuar leve.
+- Opção para ativar suporte a **aplicativos de Windows (Wine)**. Também
+  só baixa se você confirmar.
 
-O `auto/config` define explicitamente `--initsystem systemd`. Assim, o próprio live-build gera a lista de pacotes do sistema live com `live-config-systemd`, em vez de selecionar `live-config-sysvinit`. Os pacotes `live-config` e seu backend não são duplicados na lista personalizada; essa seleção fica sob controle do live-build.
+### Segurança, backup e atualização
 
-A configuração desativa a entrada automática de segurança antiga do live-build e adiciona explicitamente o repositório correto `trixie-security` para a compilação e para o sistema final. Também desativa a descoberta automática de firmware do live-build: a versão instalada tenta baixar `Contents-amd64.gz` de um caminho antigo que retorna 404. Os pacotes de firmware necessários já estão declarados na lista do ZIM OS (`firmware-linux` e `firmware-linux-free`), então essa descoberta duplicada não é necessária. A instalação de firmware continua habilitada pelos pacotes explícitos.
+- **Firewall ligado de fábrica**, sem bloquear jogos nem a rede de casa.
+- **Tela de bloqueio com senha** (`Super+L`).
+- **Backup com 1 botão**, para copiar arquivos e configurações para uma
+  pasta ou pendrive e restaurar depois com confirmação.
+- **Saúde do PC num olhar**: processador, memória RAM, disco e
+  temperatura, quando o computador mostra essa informação.
+- **Aviso de atualização na barrinha**, sem baixar nada sozinho.
+- **Atualização sem baixar a ISO de novo**: o ZIM OS baixa só os
+  arquivos que mudaram.
+- Antes de atualizar, uma janela explica muito bem **o que chegou,
+  quais foram as melhorias e quais problemas foram arrumados**. Você
+  escolhe **Atualizar agora** ou **Depois**. Sem explicação escrita, o
+  sistema não atualiza no escuro.
 
-Se tudo der certo, a ISO e o checksum são publicados como artefato por 7 dias. Commits em `auto/` ou `config/` também iniciam uma compilação.
+## Baixar e testar no VirtualBox
 
-A presença do workflow não significa que a ISO já foi gerada: é necessário aguardar uma execução concluída com sucesso e conferir o artefato.
+O ZIM OS ainda está **em desenvolvimento**. Teste primeiro numa máquina
+virtual, sem instalar no seu computador de verdade.
 
-**Ambiente recomendado:** Debian 13 amd64 atualizado, com conexão à internet e pelo menos 20 GB livres. A compilação deve ser feita em uma máquina virtual descartável ou computador de desenvolvimento, nunca no sistema principal.
+1. Abra a aba **[Actions](https://github.com/joprozim/ZIM-OS/actions)**
+   deste repositório.
+2. Abra a compilação mais recente que passou.
+3. Baixe o artefato **`zim-os-gaming-amd64-iso`**. Ele fica disponível
+   por tempo limitado no GitHub.
+4. Descompacte o arquivo baixado e confira se a ISO veio certinha com o
+   `SHA256SUMS`.
+5. No VirtualBox, crie uma máquina **Linux / Debian (64-bit)**.
+6. Para um primeiro teste, use cerca de **1 núcleo** e **1,5 a 2 GB de
+   RAM** na máquina virtual, sem tirar toda a memória do computador real.
+7. Coloque a ISO no drive de CD virtual e ligue a máquina.
+8. O modo live deve entrar direto na área de trabalho. Se um dia pedir
+   usuário e senha, use usuário **`zim`** e senha **`live`**.
 
-1. Instale as ferramentas:
+### Conferir se a ISO baixou certa
 
-   ```bash
-   sudo apt update
-   sudo apt install -y live-build
-   ```
-
-2. Clone o repositório e entre na pasta:
-
-   ```bash
-   git clone https://github.com/joprozim/ZIM-OS.git
-   cd ZIM-OS
-   ```
-
-3. Gere a configuração e construa:
-
-   ```bash
-   chmod +x auto/config auto/build auto/clean
-   sudo ./auto/config
-   sudo ./auto/build
-   ```
-
-4. O live-build deverá produzir a ISO no diretório do projeto. O nome exato depende da configuração e da versão do live-build.
-
-Para limpar os artefatos da compilação:
-
-```bash
-sudo ./auto/clean
-```
-
-## Decisões importantes
-
-- A primeira versão usa Openbox para reduzir o peso da sessão.
-- Steam, Proton, launchers e jogos não serão instalados por padrão: são opcionais e podem consumir bastante espaço.
-- Não desativaremos atualizações, paginação ou mecanismos de segurança apenas para melhorar números de benchmark.
-- Antes de distribuir uma ISO, verificaremos inicialização, rede, áudio, vídeo, suspensão, instalação e atualizações.
-
-## Testes de memória
-
-Registrar em cada teste:
-- RAM total e RAM disponível;
-- consumo após login e após cinco minutos sem interação;
-- serviços ativos;
-- uso de swap;
-- resolução e driver gráfico;
-- aplicativos abertos.
-
-Usar `free -h`, `systemd-analyze` e `ps_mem` (quando instalado). Comparar sempre a mesma VM, com a mesma quantidade de RAM e os mesmos recursos gráficos.
-
-## Licença
-
-A configuração e os scripts deste repositório são distribuídos sob a licença MIT. Os pacotes incluídos mantêm suas próprias licenças. O nome e a identidade visual ZIM OS são do projeto.
-
-## Conferir se a ISO baixou certa
-
-Junto da ISO vem o arquivo `SHA256SUMS`. No Linux, na pasta do download:
+No Linux, dentro da pasta do download:
 
 ```bash
 sha256sum -c SHA256SUMS
 ```
 
-Se aparecer `OK`, o download esta certinho. No Windows, use
-`certutil -hashfile arquivo.iso SHA256` e compare com o texto do arquivo.
+Se aparecer `OK`, o download está certinho. No Windows, use
+`certutil -hashfile arquivo.iso SHA256` e compare o resultado com o texto
+do arquivo `SHA256SUMS`.
 
-## Atualizar sem baixar a ISO de novo
+## Instalar no computador
 
-Depois de instalado, ninguém precisa baixar ISO nova a cada atualização:
+Na área de trabalho existe o ícone **Instalar ZIM OS**.
 
-1. No menu (ou clicando no aviso da barrinha), abra **Atualizar ZIM OS**.
-2. Antes de qualquer coisa, ele mostra uma janela explicando muito bem
-   o que chegou na atualização (melhorias e problemas arrumados, do
-   arquivo [NOVIDADES.md](NOVIDADES.md)), com os botões **Atualizar
-   agora** e **Depois**. Nada é atualizado sem a pessoa aceitar, e se
-   a versão nova não tiver explicação escrita, ele avisa e não
-   atualiza no escuro.
-3. Aceitando, ele baixa só os arquivos do ZIM OS que mudaram
-   (scripts, tema, menu — poucos KB) e mostra a lista.
-   Arquivos pessoais nunca são apagados, e os arquivos antigos do sistema
-   ganham cópia de segurança em `~/.local/share/zim-atualizacao-backup/`.
-4. Em seguida ele oferece as atualizações do Debian pelo APT (segurança e
-   programas), pelos repositórios oficiais.
+> **Atenção:** o instalador apaga o disco escolhido inteiro. Faça backup
+> dos seus arquivos e teste antes no VirtualBox. Não instale no
+> computador de verdade enquanto você não tiver certeza do disco escolhido.
 
-A versão instalada fica em `/usr/share/zim-os/version` e aparece na
-janela **Saúde do PC**. A barrinha avisa quando tem versão nova.
+Depois da instalação, a pós-instalação automática faz os ajustes leves do
+primeiro login. O sistema instalado continua recebendo atualizações sem
+precisar baixar uma ISO nova.
 
-> Futuro: um repositório APT próprio e assinado do ZIM OS (pacote
-> `zim-os-config`) é o caminho ideal quando houver hospedagem; hoje o
-> atualizador busca os arquivos versionados deste repositório no GitHub,
-> sem compilar nada no computador do usuário.
+## Como funcionam as atualizações
 
-## Backup com 1 botão
+Depois de instalado, ninguém precisa reinstalar o ZIM OS a cada novidade:
 
-No menu ou na barrinha, **Backup do ZIM OS** copia seus arquivos e
-configurações para uma pasta ou pendrive escolhido, e restaura depois
-com confirmação, sem apagar nada.
+1. No menu, ou clicando no aviso da barrinha, abra **Atualizar ZIM OS**.
+2. Ele confere a versão nova neste repositório do GitHub.
+3. Antes de baixar qualquer coisa, mostra as novidades do arquivo
+   **[NOVIDADES.md](NOVIDADES.md)**, em português simples.
+4. Se você apertar **Atualizar agora**, ele baixa só os arquivos do ZIM
+   OS que mudaram — scripts, tema e menu, geralmente poucos KB.
+5. Seus arquivos pessoais nunca são apagados. Os arquivos antigos do
+   sistema ganham cópia de segurança em
+   `~/.local/share/zim-atualizacao-backup/`.
+6. Depois, ele oferece as atualizações do Debian pelo sistema oficial de
+   pacotes, para segurança e programas.
+
+Toda atualização futura precisa ter uma entrada no
+**[NOVIDADES.md](NOVIDADES.md)** antes de ser publicada, explicando o que
+chegou, as melhorias e os problemas arrumados.
+
+No futuro, o caminho ideal é um repositório próprio e assinado do ZIM OS.
+Hoje, o atualizador busca os arquivos versionados deste GitHub, sem
+compilar nada no computador do usuário.
+
+## Requisitos para testar
+
+Estes são valores recomendados para o primeiro teste em máquina virtual,
+não uma promessa de mínimo absoluto:
+
+- Computador ou máquina virtual **64-bit (amd64)**.
+- Cerca de **1,5 a 2 GB de RAM** reservados para a máquina virtual.
+- **1 núcleo** de processador para começar.
+- Espaço livre para baixar e descompactar a ISO.
+- Para instalar de verdade, um disco que possa ser apagado e backup dos
+  arquivos importantes.
+
+O consumo real de RAM e processador depende do hardware, dos drivers, da
+resolução, do navegador e dos programas abertos. Por isso, a meta de
+menos de 900 MB continua sendo medida e otimizada.
+
+## Por dentro do ZIM OS
+
+- **Base:** Debian 13 (Trixie), arquitetura amd64.
+- **Interface:** Openbox + Tint2 + Rofi.
+- **Entrada:** LightDM, com sessão própria **ZIM OS Gaming**.
+- **Visual:** fundo escuro, linhas geométricas e acentos ciano.
+- **Idioma:** português do Brasil.
+- **Compilação da ISO:** Debian live-build pelo GitHub Actions.
+- **Jogos pesados são opcionais:** Steam, Lutris, Heroic e Wine não vêm
+  instalados por padrão, para não deixar a ISO gigante.
+
+### Atalhos principais
+
+| Atalho | O que faz |
+|---|---|
+| `Super+D` | Abrir aplicativos |
+| `Super+R` | Abrir comandos |
+| `Super+E` | Abrir arquivos |
+| `Super+Enter` | Abrir terminal |
+| `Super+L` | Bloquear a tela |
+| `Shift+F12` | Mostrar ou esconder o FPS do MangoHud no jogo |
+
+## Estado atual
+
+O ZIM OS está em desenvolvimento ativo. A versão atual registrada é a
+**1.6**. Já existem ISO inicializável, área de trabalho, instalador,
+atualizador, backup e os recursos listados acima, mas ainda estamos
+testando, medindo memória e cortando peso.
+
+Antes de liberar para todo mundo baixar e instalar no computador de
+verdade, ainda queremos validar melhor inicialização, rede, áudio, vídeo,
+suspensão, instalação, atualização e desempenho em hardware real.
+
+## Acompanhar o projeto
+
+- **[NOVIDADES.md](NOVIDADES.md)** — o que chegou em cada atualização,
+  em português simples.
+- **[continuacao.txt](continuacao.txt)** — estado detalhado do
+  desenvolvimento e próximas etapas.
+- **[Actions](https://github.com/joprozim/ZIM-OS/actions)** — compilações
+  da ISO e artefatos para baixar.
+
+## Licença
+
+A configuração e os scripts deste repositório são distribuídos sob a
+licença MIT. Os pacotes incluídos mantêm suas próprias licenças. O nome e
+a identidade visual **ZIM OS** são do projeto.
