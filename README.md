@@ -143,3 +143,29 @@ sha256sum -c SHA256SUMS
 
 Se aparecer `OK`, o download esta certinho. No Windows, use
 `certutil -hashfile arquivo.iso SHA256` e compare com o texto do arquivo.
+
+## Atualizar sem baixar a ISO de novo
+
+Depois de instalado, ninguém precisa baixar ISO nova a cada atualização:
+
+1. No menu (ou na barrinha), abra **Atualizar ZIM OS**.
+2. Ele confere a versão nova, baixa só os arquivos do ZIM OS que mudaram
+   (scripts, tema, menu — poucos KB), mostra a lista e pede confirmação.
+   Arquivos pessoais nunca são apagados, e os arquivos antigos do sistema
+   ganham cópia de segurança em `~/.local/share/zim-atualizacao-backup/`.
+3. Em seguida ele oferece as atualizações do Debian pelo APT (segurança e
+   programas), pelos repositórios oficiais.
+
+A versão instalada fica em `/usr/share/zim-os/version` e aparece na
+janela **Saúde do PC**. A barrinha avisa quando tem versão nova.
+
+> Futuro: um repositório APT próprio e assinado do ZIM OS (pacote
+> `zim-os-config`) é o caminho ideal quando houver hospedagem; hoje o
+> atualizador busca os arquivos versionados deste repositório no GitHub,
+> sem compilar nada no computador do usuário.
+
+## Backup com 1 botão
+
+No menu ou na barrinha, **Backup do ZIM OS** copia seus arquivos e
+configurações para uma pasta ou pendrive escolhido, e restaura depois
+com confirmação, sem apagar nada.

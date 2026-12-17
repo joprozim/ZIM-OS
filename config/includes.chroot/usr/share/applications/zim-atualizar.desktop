@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Atualizar ZIM OS
+Comment=Atualizar sem baixar a ISO de novo
+Exec=xfce4-terminal -e /usr/local/bin/zim-atualizar
+Icon=/usr/share/icons/zim/atualizar.svg
+Categories=System;Utility;

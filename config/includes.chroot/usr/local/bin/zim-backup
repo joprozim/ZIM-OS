@@ -1,0 +1,110 @@
+#!/bin/sh
+# ZIM OS - Backup com 1 botao: copia arquivos e configuracoes do usuario.
+# Nao apaga nada: restaurar tambem so copia por cima, apos confirmar.
+set -u
+
+info() {
+  if command -v zenity >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
+    zenity --info --title="Backup do ZIM OS" --width=420 --text="$1" 2>/dev/null || true
+  else
+    printf '%s\n' "$1"
+  fi
+}
+
+erro() {
+  if command -v zenity >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
+    zenity --error --title="Backup do ZIM OS" --width=420 --text="$1" 2>/dev/null || true
+  else
+    printf 'Erro: %s\n' "$1" >&2
+  fi
+  exit 1
+}
+
+confirmar() {
+  if command -v zenity >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
+    zenity --question --title="Backup do ZIM OS" --width=440 --text="$1" 2>/dev/null
+  else
+    printf '%s [s/N] ' "$1"
+    read -r resp
+    case "$resp" in s|S|sim|SIM) return 0 ;; *) return 1 ;; esac
+  fi
+}
+
+escolher_pasta() {
+  titulo="$1"
+  if command -v zenity >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
+    zenity --file-selection --directory --title="$titulo" 2>/dev/null
+  else
+    printf '%s: ' "$titulo" >&2
+    read -r pasta
+    printf '%s\n' "$pasta"
+  fi
+}
+
+fazer_backup() {
+  destino_base="$1"
+  [ -n "$destino_base" ] && [ -d "$destino_base" ] || erro "Pasta de destino nao encontrada."
+  carimbo=$(date +%Y-%m-%d-%H%M)
+  destino="$destino_base/ZIM-Backup-$carimbo"
+  mkdir -p "$destino/arquivos" || erro "Nao consegui criar a pasta do backup."
+
+  # Se o destino estiver dentro da pasta do usuario, nao copiar ele mesmo.
+  excluir=""
+  case "$destino" in
+    "$HOME"/*) excluir="/${destino#"$HOME"/}/" ;;
+  esac
+
+  info "Fazendo backup para:\n$destino\n\nIsso pode demorar um pouco se tiver muitos arquivos. Nao feche esta janela."
+  if [ -n "$excluir" ]; then
+    rsync -a --exclude='.cache/' --exclude='.local/share/Trash/' \
+      --exclude="$excluir" "$HOME"/ "$destino/arquivos"/
+  else
+    rsync -a --exclude='.cache/' --exclude='.local/share/Trash/' \
+      "$HOME"/ "$destino/arquivos"/
+  fi
+  codigo=$?
+  [ "$codigo" -eq 0 ] || erro "O backup parou com erro (codigo $codigo). Confira o espaco no pendrive/disco."
+
+  {
+    echo "ZIM OS backup"
+    echo "Data: $(date '+%d/%m/%Y %H:%M')"
+    echo "Versao do ZIM OS: $(cat /usr/share/zim-os/version 2>/dev/null || echo desconhecida)"
+    echo "Usuario: $(id -un)"
+  } > "$destino/LEIA-ME.txt"
+  info "Backup pronto!\n\nGuardado em:\n$destino\n\nPara restaurar depois, abra Backup do ZIM OS e escolha Restaurar."
+}
+
+restaurar_backup() {
+  origem="$1"
+  [ -n "$origem" ] && [ -d "$origem/arquivos" ] || erro "Essa pasta nao parece um backup do ZIM OS (falta a pasta arquivos)."
+  confirmar "Restaurar os arquivos de:\n$origem\n\nEles serao copiados para sua pasta pessoal. Nada sera apagado, mas arquivos com o mesmo nome serao substituidos.\n\nContinuar?" || exit 0
+  rsync -a "$origem/arquivos"/ "$HOME"/
+  codigo=$?
+  [ "$codigo" -eq 0 ] || erro "A restauracao parou com erro (codigo $codigo)."
+  info "Restauracao pronta!\n\nSaia e entre de novo para as configuracoes voltarem por completo."
+}
+
+case "${1:-}" in
+  --fazer) fazer_backup "${2:-}" ;;
+  --restaurar) restaurar_backup "${2:-}" ;;
+  "")
+    if command -v zenity >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
+      acao=$(zenity --list --title="Backup do ZIM OS" --width=460 --height=260 \
+        --text="O que voce quer fazer?" --column="Opcao" \
+        "Fazer backup agora" "Restaurar um backup" 2>/dev/null) || exit 0
+    else
+      printf '1) Fazer backup agora\n2) Restaurar um backup\nEscolha: '
+      read -r numero
+      case "$numero" in 1) acao="Fazer backup agora" ;; 2) acao="Restaurar um backup" ;; *) exit 0 ;; esac
+    fi
+    case "$acao" in
+      "Fazer backup agora")
+        pasta=$(escolher_pasta "Escolha onde guardar o backup (pendrive ou disco)") || exit 0
+        fazer_backup "$pasta" ;;
+      "Restaurar um backup")
+        pasta=$(escolher_pasta "Escolha a pasta do backup (ZIM-Backup-...)") || exit 0
+        restaurar_backup "$pasta" ;;
+    esac
+    ;;
+  *) erro "Uso: zim-backup [--fazer PASTA | --restaurar PASTA]" ;;
+esac

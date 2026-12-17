@@ -187,3 +187,20 @@ Autorizada pelo Noob para testar tudo de uma vez. Implementado no codigo:
 [x] Saude do PC num olhar (CPU, RAM, disco, temperatura se houver).
 [ ] Compilacao e teste no VirtualBox (aguardando).
 Etapa 5 (backup com 1 botao) NAO feita: aguardando autorizacao do Noob.
+
+ATUALIZACAO 2026-12-17 (etapa 5 + atualizacao sem reinstalar)
+--------------------------------------------------------------
+Autorizada pelo Noob. Implementado no codigo:
+[x] Backup com 1 botao (zim-backup, menu e barrinha): copia arquivos e
+    configuracoes para pasta/pendrive escolhido e restaura com
+    confirmacao, sem apagar nada. Testado localmente com HOME falso
+    (backup + restauracao OK).
+[x] Atualizar sem baixar ISO (zim-atualizar, menu e barrinha): confere
+    a versao no GitHub, baixa so os arquivos do ZIM que mudaram (KB),
+    mostra a lista, pede confirmacao, guarda copia dos antigos e
+    depois oferece atualizacoes do Debian pelo APT oficial.
+[x] Versao do ZIM registrada (VERSION / /usr/share/zim-os/version,
+    1.5) e visivel na Saude do PC; barrinha avisa versao nova.
+[ ] Repositorio APT proprio assinado (zim-os-config): caminho futuro,
+    precisa de hospedagem; hoje a fonte e este repo no GitHub.
+[ ] Compilacao e teste no VirtualBox (aguardando).

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Backup do ZIM OS
+Comment=Fazer ou restaurar backup dos seus arquivos
+Exec=/usr/local/bin/zim-backup
+Icon=/usr/share/icons/zim/backup.svg
+Categories=System;Utility;

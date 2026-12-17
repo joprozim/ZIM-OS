@@ -94,3 +94,7 @@ mangohud
 zenity
 light-locker
 lm-sensors
+
+# Etapa 5: backup e atualizacao sem reinstalar
+tar
+gzip

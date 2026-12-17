@@ -1,8 +1,24 @@
 #!/bin/sh
-# Aviso leve na barrinha: so conta, nao baixa nada sozinho
-CACHE="$HOME/.cache/zim-updates"; mkdir -p "$HOME/.cache"
+# Aviso leve na barrinha: so conta, nao baixa nem instala nada sozinho.
+# Confere pacotes do Debian e a versao do ZIM OS (1x por dia, cache).
+mkdir -p "$HOME/.cache"
+CACHE="$HOME/.cache/zim-updates"
 if [ ! -f "$CACHE" ] || [ $(( $(date +%s) - $(stat -c %Y "$CACHE") )) -gt 21600 ]; then
   apt list --upgradable 2>/dev/null | grep -c upgradable > "$CACHE" || echo 0 > "$CACHE"
 fi
 N=$(cat "$CACHE" 2>/dev/null || echo 0)
-[ "$N" -gt 0 ] 2>/dev/null && echo "⬆ $N" || echo ""
+
+CACHE_V="$HOME/.cache/zim-versao"
+if [ ! -f "$CACHE_V" ] || [ $(( $(date +%s) - $(stat -c %Y "$CACHE_V") )) -gt 86400 ]; then
+  wget -qO- --timeout=10 https://raw.githubusercontent.com/joprozim/ZIM-OS/main/VERSION 2>/dev/null | head -n 1 | tr -d ' \r' > "$CACHE_V" || true
+fi
+NOVA=$(cat "$CACHE_V" 2>/dev/null || echo "")
+ATUAL=$(cat /usr/share/zim-os/version 2>/dev/null || echo "")
+
+if [ -n "$NOVA" ] && [ -n "$ATUAL" ] && [ "$NOVA" != "$ATUAL" ]; then
+  echo "⬆ ZIM $NOVA"
+elif [ "$N" -gt 0 ] 2>/dev/null; then
+  echo "⬆ $N"
+else
+  echo ""
+fi
