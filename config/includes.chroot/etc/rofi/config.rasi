@@ -1,0 +1,23 @@
+configuration {
+  modi: "drun,run,window";
+  show-icons: true;
+  drun-display-format: "{name}";
+  display-drun: "APLICATIVOS";
+  display-run: "COMANDO";
+  display-window: "JANELAS";
+  font: "Cantarell 11";
+  terminal: "xfce4-terminal";
+  sidebar-mode: false;
+  matching: "fuzzy";
+  sort: true;
+  sorting-method: "fzf";
+  case-sensitive: false;
+  cycle: true;
+  hover-select: false;
+  me-select-entry: "";
+  me-accept-entry: "MousePrimary";
+  kb-cancel: "Escape";
+  kb-mode-next: "Control+Tab";
+  kb-mode-previous: "Control+ISO_Left_Tab";
+}
+@theme "zim-gaming"
