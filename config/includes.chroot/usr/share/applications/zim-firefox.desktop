@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Navegador
+Comment=Firefox
+Exec=firefox-esr
+Icon=/usr/share/icons/zim/firefox.svg
+Terminal=false
+Categories=System;

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Enxugar a ISO: manuais, docs e traducoes que nao usamos
+set -e
+rm -rf /usr/share/man/* /usr/share/doc/* /usr/share/info/*
+find /usr/share/locale -mindepth 1 -maxdepth 1 ! -name 'pt_BR' ! -name 'pt' ! -name 'en_US' ! -name 'en_GB' -exec rm -rf {} +
+rm -rf /var/cache/apt/archives/*.deb /var/lib/apt/lists/*
+chmod +x /usr/local/bin/zim-session /usr/local/bin/zim-instalar /usr/local/bin/zim-papel-de-parede
+chmod +x /etc/skel/Desktop/*.desktop || true

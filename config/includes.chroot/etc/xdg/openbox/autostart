@@ -1,21 +1,2 @@
 #!/bin/sh
-# Lightweight ZIM OS session startup.
-# Openbox launches this file when the graphical session starts.
-
-# Apply the ZIM OS wallpaper.
-if command -v feh >/dev/null 2>&1 && [ -r /usr/share/backgrounds/zim-os/zim-gaming.svg ]; then
-  feh --no-fehbg --bg-fill /usr/share/backgrounds/zim-os/zim-gaming.svg
-fi
-
-# Compositor for subtle transparency and shadows.
-if command -v picom >/dev/null 2>&1; then
-  picom --config /etc/xdg/picom.conf &
-fi
-
-# Panel and network tray.
-if command -v tint2 >/dev/null 2>&1; then
-  tint2 &
-fi
-if command -v nm-applet >/dev/null 2>&1; then
-  nm-applet &
-fi
+# Reserva: a sessao principal e /usr/local/bin/zim-session

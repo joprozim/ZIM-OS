@@ -71,4 +71,9 @@ if [ -d "$BOOT_SRC" ]; then
   fi
 fi
 
+# Permissoes de execucao (o envio pelo GitHub nao guarda o bit +x)
+chmod +x config/includes.chroot/usr/local/bin/zim-* 2>/dev/null || true
+chmod +x config/hooks/live/*.hook.chroot config/hooks/*.chroot 2>/dev/null || true
+chmod +x config/includes.chroot/etc/skel/Desktop/*.desktop 2>/dev/null || true
+
 lb build noauto

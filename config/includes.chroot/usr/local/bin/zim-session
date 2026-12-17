@@ -1,0 +1,15 @@
+#!/bin/sh
+# Sessao ZIM OS: sobe barrinha, icones, rede e papel de parede, depois Openbox.
+exec >>"$HOME/.zim-session.log" 2>&1
+echo "=== zim-session $(date) ==="
+mkdir -p "$HOME/.config/tint2" "$HOME/Desktop" "$HOME/.config/pcmanfm/default" "$HOME/.config/libfm"
+[ -f "$HOME/.config/tint2/tint2rc" ] || cp /etc/xdg/tint2/tint2rc "$HOME/.config/tint2/tint2rc"
+# Icones na area de trabalho + papel de parede
+pcmanfm --desktop --profile default &
+# Barrinha embaixo (menu, janelas, rede/bateria, relogio)
+tint2 -c "$HOME/.config/tint2/tint2rc" &
+# Icone de internet na bandeja
+nm-applet &
+# Transparencia leve (opcional)
+picom --config /etc/xdg/picom.conf &
+exec openbox

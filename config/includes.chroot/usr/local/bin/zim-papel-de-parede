@@ -1,0 +1,6 @@
+#!/bin/sh
+# Trocar papel de parede (arquivos leves em SVG)
+DIR=/usr/share/backgrounds/zim-os
+ESCOLHA=$(ls "$DIR"/*.svg | xargs -n1 basename | rofi -dmenu -p "Papel de parede")
+[ -n "$ESCOLHA" ] || exit 0
+pcmanfm --set-wallpaper "$DIR/$ESCOLHA" --wallpaper-mode=stretch

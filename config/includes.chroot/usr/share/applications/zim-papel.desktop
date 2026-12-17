@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Papel de parede
+Comment=Trocar papel de parede
+Exec=/usr/local/bin/zim-papel-de-parede
+Icon=/usr/share/icons/zim/papel.svg
+Terminal=false
+Categories=System;

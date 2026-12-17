@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Comment=Terminal
+Exec=xfce4-terminal
+Icon=/usr/share/icons/zim/terminal.svg
+Terminal=false
+Categories=System;

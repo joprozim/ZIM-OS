@@ -11,7 +11,8 @@ lb config noauto \
   --initsystem systemd \
   --archive-areas "main contrib non-free non-free-firmware" \
   --bootappend-live "boot=live components username=zim hostname=zim-os locales=pt_BR.UTF-8 keyboard-layouts=br" \
-  --apt-recommends true \
+  --apt-recommends false \
+  --compression xz \
   --security false \
   --apt-indices false \
   --memtest none \

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu xmlns="http://openbox.org/3.4/menu">
+<menu id="root-menu" label="ZIM OS">
+<item label="Aplicativos"><action name="Execute"><command>rofi -show drun -show-icons</command></action></item>
+<item label="Navegador"><action name="Execute"><command>firefox-esr</command></action></item>
+<item label="Arquivos"><action name="Execute"><command>pcmanfm</command></action></item>
+<item label="Terminal"><action name="Execute"><command>xfce4-terminal</command></action></item>
+<separator/>
+<item label="Papel de parede"><action name="Execute"><command>/usr/local/bin/zim-papel-de-parede</command></action></item>
+<item label="Instalar ZIM OS"><action name="Execute"><command>xfce4-terminal -e sudo /usr/local/bin/zim-instalar</command></action></item>
+<separator/>
+<item label="Sair"><action name="Exit"/></item>
+</menu>
+</openbox_menu>

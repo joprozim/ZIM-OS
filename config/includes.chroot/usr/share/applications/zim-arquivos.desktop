@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Arquivos
+Comment=Gerenciador de arquivos
+Exec=pcmanfm
+Icon=/usr/share/icons/zim/arquivos.svg
+Terminal=false
+Categories=System;

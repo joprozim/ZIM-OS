@@ -1,0 +1,55 @@
+#!/bin/sh
+# Instalador leve do ZIM OS (sem Calamares, pra ISO nao inchar).
+# ATENCAO: apaga o disco escolhido inteiro. Teste primeiro em maquina virtual.
+set -eu
+[ "$(id -u)" -eq 0 ] || { echo "Rode com sudo."; exit 1; }
+echo "=== Instalar ZIM OS ==="
+echo "Discos encontrados:"
+lsblk -d -o NAME,SIZE,MODEL,TYPE | grep -E 'disk|NAME'
+printf "Digite o disco de destino (ex: sda ou vda): "
+read DISCO
+DEV="/dev/$DISCO"
+[ -b "$DEV" ] || { echo "Disco $DEV nao existe."; exit 1; }
+echo "!!! TUDO em $DEV sera APAGADO !!!"
+printf "Digite APAGAR para confirmar: "
+read CONF
+[ "$CONF" = "APAGAR" ] || { echo "Cancelado."; exit 1; }
+printf "Nome do usuario [zim]: "; read USUARIO; USUARIO=${USUARIO:-zim}
+printf "Senha do usuario: "; stty -echo; read SENHA; stty echo; echo
+# Particoes: bios_grub + EFI + raiz
+parted -s "$DEV" mklabel gpt
+parted -s "$DEV" mkpart bios_grub 1MiB 2MiB
+parted -s "$DEV" set 1 bios_grub on
+parted -s "$DEV" mkpart ESP fat32 2MiB 514MiB
+parted -s "$DEV" set 2 esp on
+parted -s "$DEV" mkpart root ext4 514MiB 100%
+sleep 2
+case "$DISCO" in *[0-9]) P="${DEV}p";; *) P="$DEV";; esac
+mkfs.vfat -F32 "${P}2"
+mkfs.ext4 -F -L ZIMOS "${P}3"
+mkdir -p /mnt/zim-alvo
+mount "${P}3" /mnt/zim-alvo
+mkdir -p /mnt/zim-alvo/boot/efi
+mount "${P}2" /mnt/zim-alvo/boot/efi
+echo "Copiando o sistema (pode demorar)..."
+rsync -aAX --info=progress2 / /mnt/zim-alvo/ \
+  --exclude=/proc/* --exclude=/sys/* --exclude=/dev/* --exclude=/run/* \
+  --exclude=/mnt/* --exclude=/media/* --exclude=/tmp/* --exclude=/live/* \
+  --exclude=/var/cache/apt/archives/*.deb
+UUID=$(blkid -s UUID -o value "${P}3")
+EUUID=$(blkid -s UUID -o value "${P}2")
+printf "UUID=%s / ext4 defaults 0 1\nUUID=%s /boot/efi vfat umask=0077 0 1\n" "$UUID" "$EUUID" > /mnt/zim-alvo/etc/fstab
+for d in proc sys dev dev/pts run; do mount --bind /$d /mnt/zim-alvo/$d; done
+[ -d /sys/firmware/efi ] && mount --bind /sys/firmware/efi/efivars /mnt/zim-alvo/sys/firmware/efi/efivars || true
+chroot /mnt/zim-alvo /bin/sh -c "
+  id $USUARIO >/dev/null 2>&1 || useradd -m -s /bin/bash -G sudo,audio,video,netdev $USUARIO
+  echo '$USUARIO:$SENHA' | chpasswd
+  sed -i 's/^autologin-user=.*/autologin-user=$USUARIO/' /etc/lightdm/lightdm.conf.d/20-zim-os.conf || true
+  grub-install --target=i386-pc $DEV || true
+  grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=ZIMOS --removable || true
+  update-grub
+"
+for d in run dev/pts dev sys proc; do umount /mnt/zim-alvo/$d || true; done
+umount /mnt/zim-alvo/boot/efi; umount /mnt/zim-alvo
+echo "ZIM OS instalado em $DEV. Reinicie e tire o pendrive/ISO."
+printf "Aperte Enter para fechar."; read _

@@ -109,3 +109,18 @@ ATUALIZAÇÃO 2026-12-17 (etapa 1 com o Muse)
     syslinux-utils e genisoimage entraram na lista do chroot, pois a
     etapa binaria roda dentro dele. Aguardando compilacao #13.
     ISO ainda NAO gerada nem testada.
+
+ETAPA 2 (2026-12-17, apos teste da 1.0 no VirtualBox, ISO de 1,17 GB):
+- Barrinha embaixo refeita: botao Menu (rofi), atalhos, janelas, bandeja
+  com rede (nm-applet), bateria do tint2 e relogio. Sessao propria
+  zim-session sobe tudo antes do Openbox e grava log.
+- Icones na area de trabalho via PCManFM (arquivos, navegador, terminal,
+  instalar). Thunar saiu.
+- Instalador proprio leve zim-instalar (Calamares puxaria Qt e estouraria
+  a ISO): apaga o disco escolhido, copia o sistema e instala GRUB
+  BIOS+UEFI. Testar so em maquina virtual primeiro.
+- ISO mais leve: apt-recommends desligado, compressao xz, sem metapacote
+  xserver-xorg, firmware so amd/realtek/iwlwifi/atheros, hook removendo
+  manuais/docs/traducoes. Meta ~900 MB nesta etapa, depois 650 MB.
+- 4 papeis de parede SVG leves + trocador no menu.
+- Aguardando compilacao e teste; tamanho real so apos a ISO sair.

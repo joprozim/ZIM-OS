@@ -1,4 +1,4 @@
-# Core live system
+# ZIM OS etapa 2 - enxuto (apt-recommends desligado no auto/config)
 live-boot
 systemd-sysv
 sudo
@@ -13,64 +13,63 @@ nano
 less
 htop
 procps
-pciutils
-usbutils
 
-# Graphics and lightweight gaming desktop
-xserver-xorg
+# Grafico leve (sem metapacote xserver-xorg, que puxa todos os drivers)
+xserver-xorg-core
+xserver-xorg-input-libinput
+xserver-xorg-video-vesa
 xinit
 openbox
 tint2
 rofi
 picom
-lxappearance
-fonts-dejavu
+fonts-dejavu-core
+librsvg2-common
 lightdm
 lightdm-gtk-greeter
 
-# File manager and utilities
-thunar
-file-roller
+# Arquivos + icones na area de trabalho (PCManFM faz os dois)
+pcmanfm
 gvfs
-gvfs-backends
 udisks2
 xfce4-terminal
-mousepad
 feh
-scrot
 
-# Network
+# Rede e bateria na barrinha
 network-manager
 network-manager-gnome
 wpasupplicant
+upower
 
 # Audio
 pipewire
 pipewire-pulse
 wireplumber
-pavucontrol
 alsa-utils
 
-# Browser and media
+# Navegador
 firefox-esr
 
-# Graphics stack and firmware
+# Drivers/gaming (firmware so o necessario, nao o pacote gigante)
 libgl1-mesa-dri
 mesa-vulkan-drivers
-xserver-xorg-input-libinput
 gamemode
-firmware-linux
 firmware-linux-free
+firmware-amd-graphics
+firmware-realtek
+firmware-iwlwifi
+firmware-atheros
 
-# Fonts and archives
-fonts-liberation
-p7zip-full
+# Instalador proprio leve (Calamares puxaria Qt inteiro e estouraria a ISO)
+rsync
+parted
+dosfstools
+grub-pc-bin
+grub-efi-amd64-bin
+efibootmgr
+
 unzip
-zip
 
-# Bootloader da ISO (etapa binaria do live-build roda dentro do chroot e
-# precisa destes arquivos nos caminhos atuais do Debian)
+# Bootloader da ISO (etapa binaria roda dentro do chroot)
 isolinux
 syslinux-common
-syslinux-utils
-genisoimage

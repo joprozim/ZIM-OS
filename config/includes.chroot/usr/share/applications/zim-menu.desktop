@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Menu
+Comment=Abrir aplicativos
+Exec=rofi -show drun -show-icons
+Icon=/usr/share/icons/zim/menu.svg
+Terminal=false
+Categories=System;
