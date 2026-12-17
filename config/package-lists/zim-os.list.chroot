@@ -8,7 +8,6 @@ locales
 keyboard-configuration
 console-setup
 ca-certificates
-curl
 wget
 nano
 less
@@ -21,16 +20,11 @@ usbutils
 xserver-xorg
 xinit
 openbox
-obconf
 tint2
 rofi
 picom
 lxappearance
-arc-theme
-papirus-icon-theme
 fonts-dejavu
-fonts-noto-core
-fonts-noto-color-emoji
 lightdm
 lightdm-gtk-greeter
 
@@ -48,7 +42,6 @@ scrot
 # Network
 network-manager
 network-manager-gnome
-wireless-tools
 wpasupplicant
 
 # Audio
@@ -60,17 +53,17 @@ alsa-utils
 
 # Browser and media
 firefox-esr
-mpv
 
 # Graphics stack and firmware
-mesa-utils
-vulkan-tools
+libgl1-mesa-dri
+mesa-vulkan-drivers
+xserver-xorg-input-libinput
+gamemode
 firmware-linux
 firmware-linux-free
 
 # Fonts and archives
 fonts-liberation
-fonts-cantarell
 p7zip-full
 unzip
 zip

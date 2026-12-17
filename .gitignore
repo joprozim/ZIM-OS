@@ -1,0 +1,12 @@
+/cache/
+/chroot/
+/binary/
+/local/
+.build/
+*.iso
+SHA256SUMS
+/config/binary
+/config/bootstrap
+/config/chroot
+/config/common
+/config/source

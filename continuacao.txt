@@ -69,3 +69,19 @@ A compilação mais recente passou pela etapa do índice de firmware e instalou 
 ------------------
 2026-12-17 — Removido --debian-installer none após erro `flavour none not supported`; padrão do live-build já omite instalador. Definido --initsystem systemd e removidos live-config/backend da lista personalizada; desativada a descoberta automática de firmware do live-build;
 pacotes de firmware continuam explícitos na lista do ZIM OS.
+
+ATUALIZAÇÃO 2026-12-17 (etapa 1 com o Muse)
+--------------------------------------------
+[x] Bug grave corrigido: auto/build chamava "lb build" sem "noauto", e o
+    live-build executava o próprio auto/build sem parar (recursão infinita).
+    Agora auto/build usa "lb build noauto" e auto/clean "lb clean noauto".
+[x] Lista de pacotes enxugada: fora papirus-icon-theme, arc-theme,
+    fonts-noto-*, fonts-cantarell, mpv, mesa-utils, vulkan-tools, obconf,
+    wireless-tools e curl. Dentro: libgl1-mesa-dri, mesa-vulkan-drivers,
+    xserver-xorg-input-libinput e gamemode (drivers de verdade).
+[x] Login automático do usuário zim no LightDM (sem travar em senha).
+[ ] ISO ainda NÃO gerada. Compilação local na VM do Muse é impossível:
+    o ambiente bloqueia mount de /sys e /proc no chroot (permission denied),
+    limitação da máquina de compilação, não do ZIM OS. O caminho é o
+    GitHub Actions (ubuntu-24.04), que dispara ao enviar auto/ ou config/.
+    Aguardando o resultado da compilação no Actions.

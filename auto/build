@@ -16,4 +16,4 @@ if [ ! -f config/package-lists/zim-os.list.chroot ]; then
   echo "Lista de pacotes do ZIM OS não encontrada." >&2
   exit 1
 fi
-lb build
+lb build noauto
