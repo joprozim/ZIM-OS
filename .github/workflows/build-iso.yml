@@ -21,23 +21,22 @@ jobs:
   build-iso:
     name: Build Debian 13 amd64 live ISO
     runs-on: ubuntu-24.04
-    container:
-      image: debian:trixie
     timeout-minutes: 180
 
     steps:
-      - name: Install build tools
-        run: |
-          apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates \
-            live-build \
-            git \
-            xz-utils
-          rm -rf /var/lib/apt/lists/*
-
       - name: Check out ZIM OS
         uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            live-build \
+            debootstrap \
+            ca-certificates \
+            git \
+            xz-utils
+          sudo rm -rf /var/lib/apt/lists/*
 
       - name: Show build environment
         run: |
@@ -46,10 +45,10 @@ jobs:
           df -h
 
       - name: Configure ZIM OS
-        run: sh auto/config
+        run: sudo sh auto/config
 
       - name: Build ISO
-        run: sh auto/build
+        run: sudo sh auto/build
 
       - name: Verify ISO output
         run: |
@@ -58,9 +57,7 @@ jobs:
 
       - name: Generate SHA256 checksums
         run: |
-          cd .
-          sha256sum ./*.iso > SHA256SUMS
-          cat SHA256SUMS
+          sha256sum ./*.iso | tee SHA256SUMS
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
