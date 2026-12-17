@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Execute como root: sudo ./auto/build" >&2
+  exit 1
+fi
+if ! command -v lb >/dev/null 2>&1; then
+  echo "live-build não encontrado. Instale com: sudo apt install live-build" >&2
+  exit 1
+fi
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$ROOT_DIR"
+if [ ! -f config/package-lists/zim-os.list.chroot ]; then
+  echo "Lista de pacotes do ZIM OS não encontrada." >&2
+  exit 1
+fi
+lb build
