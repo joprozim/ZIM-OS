@@ -1,1 +1,101 @@
-# ZIM-OS
+# ZIM OS
+
+**Uma distribuição Linux gamer, leve e prática, baseada em Debian.**
+
+O ZIM OS nasce com uma meta técnica clara: oferecer uma área de trabalho bonita e responsiva, mantendo o consumo de memória abaixo de 1 GB em repouso no perfil de referência — sem remover componentes essenciais de segurança ou quebrar atualizações.
+
+> **Estado atual:** estrutura inicial do projeto. Ainda não existe ISO pronta. Os números de RAM e tamanho final são metas, não resultados medidos.
+
+## Identidade
+
+- **Nome:** ZIM OS
+- **Edição:** Gaming
+- **Base:** Debian 13 (Trixie), arquitetura amd64
+- **Interface inicial:** Openbox + Tint2 + Rofi, com tema escuro/neon
+- **Idioma padrão pretendido:** Português do Brasil
+- **Objetivo:** leveza, estabilidade, compatibilidade e aparência gamer
+
+## Metas de engenharia
+
+| Área | Meta |
+|---|---|
+| RAM em repouso | abaixo de 1 GB em hardware de referência |
+| Responsividade | interface fluida em computadores modestos |
+| Segurança | manter atualizações e proteções essenciais |
+| Aplicativos | navegador, arquivos, terminal e ferramentas de sistema |
+| Jogos | preparar suporte a Mesa/Vulkan e controles; jogos serão opcionais |
+| Instalação | gerar ISO live inicializável e documentar instalação |
+
+O consumo real depende de drivers, GPU, serviços, memória compartilhada, navegador e aplicativos abertos. Não prometemos um número até medi-lo em uma máquina virtual e em hardware real.
+
+## Estrutura
+
+```
+.
+├── README.md
+├── continuacao.txt
+├── auto/
+│   ├── config
+│   ├── build
+│   └── clean
+└── config/
+    └── package-lists/
+        └── zim-os.list.chroot
+```
+
+## Construir a ISO
+
+**Ambiente recomendado:** Debian 13 amd64 atualizado, com conexão à internet e pelo menos 20 GB livres. A compilação deve ser feita em uma máquina virtual descartável ou computador de desenvolvimento, nunca no sistema principal.
+
+1. Instale as ferramentas:
+
+   ```bash
+   sudo apt update
+   sudo apt install -y live-build
+   ```
+
+2. Clone o repositório e entre na pasta:
+
+   ```bash
+   git clone https://github.com/joprozim/ZIM-OS.git
+   cd ZIM-OS
+   ```
+
+3. Gere a configuração e construa:
+
+   ```bash
+   sudo ./auto/config
+   sudo ./auto/build
+   ```
+
+4. O live-build deverá produzir a ISO no diretório do projeto. O nome exato depende da configuração e da versão do live-build.
+
+Para limpar os artefatos da compilação:
+
+```bash
+sudo ./auto/clean
+```
+
+## Decisões importantes
+
+- A primeira versão usa Openbox para reduzir o peso da sessão gráfica.
+- O visual gamer será construído com componentes leves e configurações próprias.
+- Steam, Proton, launchers e jogos não serão instalados por padrão: são opcionais e podem consumir bastante espaço.
+- Não desativaremos atualizações, paginação ou mecanismos de segurança apenas para melhorar números de benchmark.
+- Antes de distribuir uma ISO, verificaremos inicialização, rede, áudio, vídeo, suspensão, instalação e atualizações.
+
+## Testes de memória
+
+Registrar em cada teste:
+- RAM total e RAM disponível;
+- consumo após login e após cinco minutos sem interação;
+- serviços ativos;
+- uso de swap;
+- resolução e driver gráfico;
+- aplicativos abertos.
+
+Usar `free -h`, `systemd-analyze` e `ps_mem` (quando instalado). Comparar sempre a mesma VM, com a mesma quantidade de RAM e os mesmos recursos gráficos.
+
+## Licença
+
+A configuração e os scripts deste repositório são distribuídos sob a licença MIT. Os pacotes incluídos mantêm suas próprias licenças. O nome e a identidade visual ZIM OS são do projeto.
