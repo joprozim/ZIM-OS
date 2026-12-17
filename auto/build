@@ -12,13 +12,15 @@ fi
 
 # Ferramentas da etapa binaria (ISO): o workflow instala o live-build com
 # --no-install-recommends, entao xorriso/syslinux podem faltar no host.
-if ! command -v xorriso >/dev/null 2>&1 || [ ! -e /usr/lib/ISOLINUX/isolinux.bin ]; then
+if ! command -v xorriso >/dev/null 2>&1 \
+  || [ ! -e /usr/lib/ISOLINUX/isolinux.bin ] \
+  || [ ! -e /usr/lib/syslinux/modules/bios/vesamenu.c32 ]; then
   if command -v apt-get >/dev/null 2>&1; then
     echo "Instalando ferramentas da ISO (xorriso, syslinux, grub)..."
     apt-get update
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       xorriso isolinux syslinux-common syslinux-utils squashfs-tools \
-      mtools dosfstools grub-pc-bin grub-efi-amd64-bin
+      mtools dosfstools grub-pc-bin grub-efi-amd64-bin cpio
   fi
 fi
 
@@ -28,4 +30,45 @@ if [ ! -f config/package-lists/zim-os.list.chroot ]; then
   echo "Lista de pacotes do ZIM OS não encontrada." >&2
   exit 1
 fi
+
+# Correcao do erro da compilacao #12:
+#   cp: cannot stat '/root/isolinux/isolinux.bin'
+#   cp: cannot stat '/root/isolinux/vesamenu.c32'
+# O live-build antigo do Ubuntu (3.0~a57) traz um modelo de isolinux com
+# links simbolicos para caminhos que nao existem mais no Debian atual
+# (/usr/lib/syslinux/isolinux.bin e /usr/lib/syslinux/vesamenu.c32).
+# Na etapa binaria ele copia esse modelo para dentro do chroot
+# (/root/isolinux) e tenta seguir os links la dentro, onde os alvos
+# tambem nao existem. A correcao e gerar config/bootloaders/isolinux
+# (que tem prioridade sobre o modelo do sistema) com os links apontando
+# para os caminhos atuais do Debian. Os pacotes isolinux e
+# syslinux-common estao na lista do chroot, entao os alvos existem la.
+BOOT_SRC=/usr/share/live/build/bootloaders/isolinux
+BOOT_DST=config/bootloaders/isolinux
+if [ -d "$BOOT_SRC" ]; then
+  echo "Preparando modelo isolinux corrigido em $BOOT_DST..."
+  mkdir -p "$BOOT_DST"
+  cp -a "$BOOT_SRC"/. "$BOOT_DST"/
+  rm -f "$BOOT_DST/isolinux.bin" "$BOOT_DST/vesamenu.c32" \
+        "$BOOT_DST/ldlinux.c32" "$BOOT_DST/libcom32.c32" \
+        "$BOOT_DST/libutil.c32" "$BOOT_DST/splash.svg.in"
+  ln -s /usr/lib/ISOLINUX/isolinux.bin "$BOOT_DST/isolinux.bin"
+  ln -s /usr/lib/syslinux/modules/bios/vesamenu.c32 "$BOOT_DST/vesamenu.c32"
+  ln -s /usr/lib/syslinux/modules/bios/ldlinux.c32 "$BOOT_DST/ldlinux.c32"
+  ln -s /usr/lib/syslinux/modules/bios/libcom32.c32 "$BOOT_DST/libcom32.c32"
+  ln -s /usr/lib/syslinux/modules/bios/libutil.c32 "$BOOT_DST/libutil.c32"
+  # Sem splash.svg.in nao precisa do comando rsvg (que nao existe mais
+  # com esse nome no Debian atual); tira o fundo do menu tambem.
+  if [ -f "$BOOT_DST/stdmenu.cfg" ]; then
+    sed -i '/menu background/d' "$BOOT_DST/stdmenu.cfg"
+  fi
+  # A etapa binaria antiga le um arquivo bootlogo (cpio) do modelo;
+  # se faltar, ela quebra. Gera um vazio se nao houver.
+  if [ ! -e "$BOOT_DST/bootlogo" ] && command -v cpio >/dev/null 2>&1; then
+    _tmp=$(mktemp -d)
+    (cd "$_tmp" && printf '' | cpio --quiet -o > "$ROOT_DIR/$BOOT_DST/bootlogo")
+    rmdir "$_tmp"
+  fi
+fi
+
 lb build noauto

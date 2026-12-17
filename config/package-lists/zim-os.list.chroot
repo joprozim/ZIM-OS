@@ -67,3 +67,10 @@ fonts-liberation
 p7zip-full
 unzip
 zip
+
+# Bootloader da ISO (etapa binaria do live-build roda dentro do chroot e
+# precisa destes arquivos nos caminhos atuais do Debian)
+isolinux
+syslinux-common
+syslinux-utils
+genisoimage

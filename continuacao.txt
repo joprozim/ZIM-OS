@@ -93,3 +93,19 @@ ATUALIZAÇÃO 2026-12-17 (etapa 1 com o Muse)
     O app do GitHub nao tem permissao para alterar workflow, entao a
     correcao foi no auto/build: ele instala xorriso/syslinux/grub se
     faltarem. Aguardando compilacao #12.
+
+[x] Compilacao #12 falhou no fim da etapa binaria:
+    cp: cannot stat '/root/isolinux/isolinux.bin'
+    cp: cannot stat '/root/isolinux/vesamenu.c32'
+    Causa: o live-build antigo do Ubuntu (3.0~a57) usa modelo de
+    isolinux com links para caminhos que nao existem mais no Debian
+    atual (/usr/lib/syslinux/isolinux.bin). Ele copia o modelo para
+    dentro do chroot (/root/isolinux) e os links quebram la.
+    Correcao: auto/build gera config/bootloaders/isolinux com links
+    para os caminhos atuais (/usr/lib/ISOLINUX/isolinux.bin e
+    /usr/lib/syslinux/modules/bios/*.c32, incluindo ldlinux/libcom32/
+    libutil), sem splash.svg.in (comando rsvg nao existe mais com esse
+    nome) e com bootlogo cpio vazio. Pacotes isolinux, syslinux-common,
+    syslinux-utils e genisoimage entraram na lista do chroot, pois a
+    etapa binaria roda dentro dele. Aguardando compilacao #13.
+    ISO ainda NAO gerada nem testada.
