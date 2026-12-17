@@ -1,9 +1,11 @@
 #!/bin/sh
 # ============================================================
 #  Instalador oficial do ZIM OS - bonito, em portugues simples
-#  Dois modos:
-#    1) Apagar o disco e instalar so o ZIM OS
+#  Tres modos:
+#    1) Automatico: apagar o disco e instalar so o ZIM OS
 #    2) Instalar DO LADO DO WINDOWS (dual boot), sem apagar o Windows
+#    3) Manual (avancado): voce escolhe tamanhos do sistema, swap
+#       (particao ou arquivo), /home separado e onde fica a inicializacao
 #  Seguranca: se algo parecer arriscado, ele PARA e explica.
 #  Teste primeiro numa maquina virtual. Faca backup antes.
 #  ZIM_DRY_RUN=1 mostra o plano sem escrever nada no disco.
@@ -58,10 +60,18 @@ Antes de comecar, o combinado de seguranca:
 - Se algo parecer arriscado, o instalador para e explica.
   Ele nunca forca nada no seu disco."
 
+BOOT_DEV=""; SWAP_TIPO=""; SWAP_GB=0; SWAP_PART=""; HOME_PART=""
+HOME_SEP=nao; HOME_GB=0; RAIZ_GB=0; MANUAL_ESTRATEGIA=""; TEM_WIN=0
+FREE_START_MIB=0; CRIAR_ESP=0
 MODO=$(escolha "Como voce quer instalar o ZIM OS?" \
+  "Automatico: apagar o disco e instalar so o ZIM OS" \
   "Instalar do lado do Windows (mantem o Windows, voce escolhe ao ligar)" \
-  "Apagar o disco e instalar so o ZIM OS") || erro "Instalacao cancelada."
-case "$MODO" in *"do lado do Windows"*) MODO=dual ;; *) MODO=apagar ;; esac
+  "Instalar manualmente (avancado: voce escolhe os tamanhos)") || erro "Instalacao cancelada."
+case "$MODO" in
+  *"do lado do Windows"*) MODO=dual ;;
+  *"manualmente"*) MODO=manual ;;
+  *) MODO=apagar ;;
+esac
 
 # Aviso BETA ao escolher instalar do lado do Windows (pedido do Noob)
 if [ "$MODO" = "dual" ]; then
@@ -160,6 +170,136 @@ Recomendado: 30 GB ou mais." \
 
 Esta e a parte mais delicada da instalacao.
 Confirme que voce fez backup dos arquivos importantes."
+elif [ "$MODO" = "manual" ]; then
+  aviso "Modo MANUAL (avancado).
+
+Aqui quem manda nos tamanhos e voce: sistema, swap e
+arquivos pessoais (/home). E para quem sabe o que esta
+fazendo. Se nao tiver certeza, volte e use o Automatico
+ou o Do lado do Windows.
+
+Nada e aplicado sem o resumo final e a sua confirmacao."
+  LISTA_PARTS=$(lsblk -o NAME,SIZE,TYPE,FSTYPE 2>/dev/null || echo "(nao consegui listar)")
+  aviso "Discos e particoes que existem agora:
+
+$LISTA_PARTS
+
+Anote qual disco voce quer usar. Particao ntfs
+geralmente e o Windows; vfat pequena e a inicializacao."
+  IFS='
+'; set -- $DISCOS; unset IFS
+  ESCOLHA=$(escolha "Em qual disco o ZIM OS vai entrar (modo manual)?" "$@") || erro "Instalacao cancelada. Nada foi alterado."
+  DEV=$(printf '%s' "$ESCOLHA" | awk '{print $1}')
+  [ -b "$DEV" ] || [ "$DRY" = "1" ] || erro "Disco $DEV nao existe. Nada foi alterado."
+  DISCO_GB=$(( $(blockdev --getsize64 "$DEV" 2>/dev/null || echo 0) / 1073741824 ))
+  [ "$DISCO_GB" -ge 16 ] || erro "Esse disco tem so $DISCO_GB GB. O ZIM OS precisa de pelo menos 15 GB para o sistema, mais a inicializacao. Parei aqui. Nada foi alterado."
+  RAM_GB=$(( $(awk '/MemTotal/{print $2}' /proc/meminfo) / 1048576 ))
+  [ "$RAM_GB" -ge 1 ] || RAM_GB=4
+  # Recomendacao de swap (base: instaladores conhecidos):
+  # ate 8 GB de RAM, swap do tamanho da RAM (ajuda e permite
+  # hibernar); acima disso, 4 GB bastam na maioria dos casos.
+  if [ "$RAM_GB" -le 8 ]; then SWAP_REC=$RAM_GB; else SWAP_REC=4; fi
+  [ "$SWAP_REC" -ge 2 ] || SWAP_REC=2
+  RAIZ_GB=$(entrada "Tamanho da particao do SISTEMA em GB (minimo 15, recomendado 30 ou mais).
+E onde ficam o ZIM OS e os programas:" "30") || erro "Cancelado. Nada foi alterado."
+  case "$RAIZ_GB" in ''|*[!0-9]*) erro "Tamanho do sistema invalido. Nada foi alterado.";; esac
+  [ "$RAIZ_GB" -ge 15 ] || erro "O sistema precisa de pelo menos 15 GB. Voce escolheu $RAIZ_GB GB. Parei aqui. Nada foi alterado."
+  SWAP_ESC=$(escolha "Swap e a ajuda da memoria RAM quando ela enche.
+Seu PC tem $RAM_GB GB de RAM; o recomendado e $SWAP_REC GB de swap.
+Como voce quer o swap?" \
+    "Particao swap separada (recomendado)" \
+    "Arquivo swap dentro do sistema (flexivel)" \
+    "Sem swap (so o zram, que ja vem ligado)") || erro "Cancelado. Nada foi alterado."
+  case "$SWAP_ESC" in
+    "Particao"*) SWAP_TIPO=particao ;;
+    "Arquivo"*) SWAP_TIPO=arquivo ;;
+    *) SWAP_TIPO=nenhum ;;
+  esac
+  if [ "$SWAP_TIPO" != "nenhum" ]; then
+    SWAP_GB=$(entrada "Tamanho do swap em GB (recomendado: $SWAP_REC):" "$SWAP_REC") || erro "Cancelado. Nada foi alterado."
+    case "$SWAP_GB" in ''|*[!0-9]*) erro "Tamanho do swap invalido. Nada foi alterado.";; esac
+    [ "$SWAP_GB" -ge 1 ] && [ "$SWAP_GB" -le 64 ] || erro "Swap precisa ficar entre 1 e 64 GB. Parei aqui. Nada foi alterado."
+    if [ "$SWAP_TIPO" = "arquivo" ] && [ "$SWAP_GB" -gt $((RAIZ_GB - 10)) ]; then
+      erro "Arquivo swap de $SWAP_GB GB nao cabe com folga num sistema de $RAIZ_GB GB. Aumente o sistema ou diminua o swap. Nada foi alterado."
+    fi
+  fi
+  HOME_ESC=$(escolha "Quer os arquivos pessoais (/home) numa particao separada?
+Separado ajuda a reinstalar o sistema sem mexer nos arquivos." \
+    "Nao, tudo junto no sistema (mais simples)" \
+    "Sim, /home separado") || erro "Cancelado. Nada foi alterado."
+  case "$HOME_ESC" in "Sim"*) HOME_SEP=sim ;; *) HOME_SEP=nao ;; esac
+  if [ "$HOME_SEP" = "sim" ]; then
+    HOME_GB=$(entrada "Tamanho do /home em GB (0 = todo o espaco que sobrar):" "0") || erro "Cancelado. Nada foi alterado."
+    case "$HOME_GB" in ''|*[!0-9]*) erro "Tamanho do /home invalido. Nada foi alterado.";; esac
+    if [ "$HOME_GB" -ne 0 ] && [ "$HOME_GB" -lt 5 ]; then
+      erro "/home separado precisa de pelo menos 5 GB (ou 0 para usar o que sobrar). Nada foi alterado."
+    fi
+  fi
+  IFS='
+'; set -- $DISCOS; unset IFS
+  BOOT_ESC=$(escolha "Onde fica a INICIALIZACAO (menu que escolhe o sistema ao ligar)?
+Normalmente e o mesmo disco do ZIM OS: $DEV" "$@") || erro "Cancelado. Nada foi alterado."
+  BOOT_DEV=$(printf '%s' "$BOOT_ESC" | awk '{print $1}')
+  [ -b "$BOOT_DEV" ] || [ "$DRY" = "1" ] || erro "Disco de inicializacao $BOOT_DEV nao existe. Nada foi alterado."
+  ESTR_ESC=$(escolha "De onde sai o espaco para essas particoes em $DEV?" \
+    "Usar espaco livre nao particionado (nao apaga particoes existentes)" \
+    "Apagar o disco inteiro e repartir do meu jeito") || erro "Cancelado. Nada foi alterado."
+  case "$ESTR_ESC" in "Apagar"*) MANUAL_ESTRATEGIA=apagar ;; *) MANUAL_ESTRATEGIA=livre ;; esac
+  NECESSARIO_GB=$((RAIZ_GB + 1))
+  [ "$SWAP_TIPO" = "particao" ] && NECESSARIO_GB=$((NECESSARIO_GB + SWAP_GB))
+  if [ "$HOME_SEP" = "sim" ]; then
+    if [ "$HOME_GB" -eq 0 ]; then NECESSARIO_GB=$((NECESSARIO_GB + 5)); else NECESSARIO_GB=$((NECESSARIO_GB + HOME_GB)); fi
+  fi
+  # Existe Windows nesse disco? (para confirmacao forte ao apagar)
+  for p in $(lsblk -n -o NAME,FSTYPE "$DEV" 2>/dev/null | awk '$2=="ntfs"{print $1}'); do
+    mkdir -p /mnt/zim-confere
+    if mount -o ro "/dev/$p" /mnt/zim-confere 2>/dev/null; then
+      [ -d /mnt/zim-confere/Windows/System32 ] && TEM_WIN=1
+      umount /mnt/zim-confere || true
+    fi
+  done
+  if [ "$MANUAL_ESTRATEGIA" = "apagar" ]; then
+    [ "$NECESSARIO_GB" -le "$DISCO_GB" ] || erro "Nao cabe: voce pediu $NECESSARIO_GB GB (sistema $RAIZ_GB + swap/home/inicializacao) num disco de $DISCO_GB GB. Diminua os tamanhos. Nada foi alterado."
+    ESP_TEXTO="criada nova (512 MB)"
+  else
+    command -v parted >/dev/null 2>&1 || erro "Falta a ferramenta de particoes (parted). Nada foi alterado."
+    LIVRE_MIB=0
+    for linha in $(parted -m -s "$DEV" unit MiB print free 2>/dev/null | awk -F: '$5 ~ /free/ {gsub("MiB","",$2); gsub("MiB","",$4); print $2":"$4}'); do
+      _ini=${linha%%:*}; _tam=${linha##*:}
+      _ini=${_ini%.*}; _tam=${_tam%.*}
+      if [ "$_tam" -gt "$LIVRE_MIB" ]; then LIVRE_MIB=$_tam; FREE_START_MIB=$_ini; fi
+    done
+    LIVRE_GB=$((LIVRE_MIB / 1024))
+    [ "$LIVRE_GB" -ge "$NECESSARIO_GB" ] || erro "O maior espaco livre nao particionado em $DEV tem $LIVRE_GB GB, mas voce pediu $NECESSARIO_GB GB.
+
+Opcoes: diminuir os tamanhos, liberar espaco antes (por exemplo encolhendo o Windows no modo Do lado do Windows) ou apagar o disco inteiro no modo manual. Nada foi alterado."
+    for p in $(lsblk -n -o NAME,FSTYPE "$DEV" 2>/dev/null | awk '$2=="vfat"{print $1}'); do ESP=/dev/$p; break; done
+    if [ -n "$ESP" ]; then ESP_TEXTO="reaproveitar a existente $ESP (sem formatar)"; else CRIAR_ESP=1; ESP_TEXTO="criada nova no espaco livre (512 MB)"; fi
+  fi
+  if [ "$SWAP_TIPO" = "particao" ]; then SWAP_TEXTO="particao separada de $SWAP_GB GB"
+  elif [ "$SWAP_TIPO" = "arquivo" ]; then SWAP_TEXTO="arquivo de $SWAP_GB GB dentro do sistema"
+  else SWAP_TEXTO="nenhum (so zram)"; fi
+  if [ "$HOME_SEP" = "sim" ]; then
+    if [ "$HOME_GB" -eq 0 ]; then HOME_TEXTO="separado, usando o espaco que sobrar"; else HOME_TEXTO="separado, $HOME_GB GB"; fi
+  else HOME_TEXTO="junto com o sistema"; fi
+  if [ "$MANUAL_ESTRATEGIA" = "apagar" ]; then
+    ESTR_TEXTO="APAGAR o disco $DEV inteiro e repartir do seu jeito"
+    [ "$TEM_WIN" = "1" ] && ESTR_TEXTO="$ESTR_TEXTO
+  ATENCAO: existe um WINDOWS nesse disco e ele SERA APAGADO"
+  else
+    ESTR_TEXTO="usar so o espaco livre de $DEV (particoes existentes nao sao apagadas)"
+  fi
+  RESUMO="Resumo da instalacao MANUAL:
+
+- Disco: $DEV ($DISCO_GB GB)
+- Como: $ESTR_TEXTO
+- Sistema (raiz /): $RAIZ_GB GB
+- Swap: $SWAP_TEXTO (seu PC tem $RAM_GB GB de RAM)
+- Arquivos pessoais (/home): $HOME_TEXTO
+- Inicializacao: $ESP_TEXTO, menu em $BOOT_DEV
+
+Confira com calma. So continua se estiver tudo certo.
+Confirme que voce fez backup dos arquivos importantes."
 else
   IFS='
 '; set -- $DISCOS; unset IFS
@@ -193,6 +333,15 @@ Quer continuar?" || erro "Instalacao cancelada. Nada foi alterado."
 if [ "$MODO" = "dual" ]; then
   CONF=$(entrada "Para confirmar, digite exatamente: INSTALAR AO LADO" "") || erro "Cancelado."
   [ "$CONF" = "INSTALAR AO LADO" ] || erro "Confirmacao nao bateu. Nada foi alterado."
+elif [ "$MODO" = "manual" ] && [ "$MANUAL_ESTRATEGIA" = "apagar" ] && [ "$TEM_WIN" = "1" ]; then
+  CONF=$(entrada "Existe um WINDOWS em $DEV e ele sera APAGADO. Para confirmar, digite exatamente: APAGAR WINDOWS" "") || erro "Cancelado."
+  [ "$CONF" = "APAGAR WINDOWS" ] || erro "Confirmacao nao bateu. Nada foi alterado."
+elif [ "$MODO" = "manual" ] && [ "$MANUAL_ESTRATEGIA" = "apagar" ]; then
+  CONF=$(entrada "Para confirmar que TUDO em $DEV sera apagado e repartido, digite: APAGAR" "") || erro "Cancelado."
+  [ "$CONF" = "APAGAR" ] || erro "Confirmacao nao bateu. Nada foi alterado."
+elif [ "$MODO" = "manual" ]; then
+  CONF=$(entrada "Para confirmar a instalacao manual no espaco livre de $DEV, digite: INSTALAR MANUAL" "") || erro "Cancelado."
+  [ "$CONF" = "INSTALAR MANUAL" ] || erro "Confirmacao nao bateu. Nada foi alterado."
 else
   CONF=$(entrada "Para confirmar que entendeu que TUDO em $DEV sera apagado, digite: APAGAR" "") || erro "Cancelado."
   [ "$CONF" = "APAGAR" ] || erro "Confirmacao nao bateu. Nada foi alterado."
@@ -204,13 +353,57 @@ if [ "$DRY" = "1" ]; then
 Modo: $MODO
 Disco: $DEV
 Usuario: $USUARIO"
-  echo "DRY-RUN OK modo=$MODO dev=$DEV usuario=$USUARIO win=${WIN_PART:-} zim_gb=${ZIM_GB:-} esp=${ESP:-}"
+  echo "DRY-RUN OK modo=$MODO dev=$DEV usuario=$USUARIO win=${WIN_PART:-} zim_gb=${ZIM_GB:-} esp=${ESP:-} raiz_gb=$RAIZ_GB swap=$SWAP_TIPO/$SWAP_GB home=$HOME_SEP/$HOME_GB boot=${BOOT_DEV:-} estrategia=$MANUAL_ESTRATEGIA tem_win=$TEM_WIN"
   exit 0
 fi
 
 part_suffix() { case "$1" in *[0-9]) printf '%sp' "$1";; *) printf '%s' "$1";; esac; }
 
-if [ "$MODO" = "apagar" ]; then
+[ -n "$BOOT_DEV" ] || BOOT_DEV=$DEV
+if [ "$MODO" = "manual" ] && [ "$MANUAL_ESTRATEGIA" = "apagar" ]; then
+  parted -s "$DEV" mklabel gpt
+  parted -s "$DEV" mkpart bios_grub 1MiB 2MiB
+  parted -s "$DEV" set 1 bios_grub on
+  parted -s "$DEV" mkpart ESP fat32 2MiB 514MiB
+  parted -s "$DEV" set 2 esp on
+  INI=514; NUM=3
+  parted -s "$DEV" mkpart ZIMOS ext4 "${INI}MiB" "$((INI + RAIZ_GB * 1024))MiB"; INI=$((INI + RAIZ_GB * 1024)); NUM_RAIZ=$NUM; NUM=$((NUM+1))
+  if [ "$SWAP_TIPO" = "particao" ]; then
+    parted -s "$DEV" mkpart ZIMSWAP linux-swap "${INI}MiB" "$((INI + SWAP_GB * 1024))MiB"; INI=$((INI + SWAP_GB * 1024)); NUM_SWAP=$NUM; NUM=$((NUM+1))
+  fi
+  if [ "$HOME_SEP" = "sim" ]; then
+    if [ "$HOME_GB" -eq 0 ]; then FIM="100%"; else FIM="$((INI + HOME_GB * 1024))MiB"; fi
+    parted -s "$DEV" mkpart ZIMHOME ext4 "${INI}MiB" "$FIM"; NUM_HOME=$NUM; NUM=$((NUM+1))
+  fi
+  sleep 2; partprobe "$DEV" 2>/dev/null || true; sleep 1
+  P=$(part_suffix "$DEV"); ESP="${P}2"; RAIZ="${P}${NUM_RAIZ}"
+  [ "$SWAP_TIPO" = "particao" ] && SWAP_PART="${P}${NUM_SWAP}"
+  [ "$HOME_SEP" = "sim" ] && HOME_PART="${P}${NUM_HOME}"
+  mkfs.vfat -F32 -n ZIM_EFI "$ESP"
+elif [ "$MODO" = "manual" ]; then
+  INI=$FREE_START_MIB
+  if [ "$CRIAR_ESP" = "1" ]; then
+    parted -s "$DEV" mkpart ESP fat32 "${INI}MiB" "$((INI + 512))MiB"; INI=$((INI + 512))
+    sleep 2; partprobe "$DEV" 2>/dev/null || true; sleep 1
+    ESP=$(lsblk -n -o NAME,PARTLABEL "$DEV" | awk '$2=="ESP"{print "/dev/"$1}' | tail -1)
+    [ -n "$ESP" ] && [ -b "$ESP" ] || erro "A particao de inicializacao nova nao apareceu. Parei aqui; nenhuma particao existente foi apagada."
+    parted -s "$DEV" set "$(lsblk -n -o PARTN "$ESP" | head -1)" esp on
+    mkfs.vfat -F32 -n ZIM_EFI "$ESP"
+  fi
+  parted -s "$DEV" mkpart ZIMOS ext4 "${INI}MiB" "$((INI + RAIZ_GB * 1024))MiB"; INI=$((INI + RAIZ_GB * 1024))
+  if [ "$SWAP_TIPO" = "particao" ]; then
+    parted -s "$DEV" mkpart ZIMSWAP linux-swap "${INI}MiB" "$((INI + SWAP_GB * 1024))MiB"; INI=$((INI + SWAP_GB * 1024))
+  fi
+  if [ "$HOME_SEP" = "sim" ]; then
+    if [ "$HOME_GB" -eq 0 ]; then FIM="$((FREE_START_MIB + LIVRE_MIB - 2))MiB"; else FIM="$((INI + HOME_GB * 1024))MiB"; fi
+    parted -s "$DEV" mkpart ZIMHOME ext4 "${INI}MiB" "$FIM"
+  fi
+  sleep 2; partprobe "$DEV" 2>/dev/null || true; sleep 1
+  RAIZ=$(lsblk -n -o NAME,PARTLABEL "$DEV" | awk '$2=="ZIMOS"{print "/dev/"$1}' | tail -1)
+  [ "$SWAP_TIPO" = "particao" ] && SWAP_PART=$(lsblk -n -o NAME,PARTLABEL "$DEV" | awk '$2=="ZIMSWAP"{print "/dev/"$1}' | tail -1)
+  [ "$HOME_SEP" = "sim" ] && HOME_PART=$(lsblk -n -o NAME,PARTLABEL "$DEV" | awk '$2=="ZIMHOME"{print "/dev/"$1}' | tail -1)
+  [ -n "$RAIZ" ] && [ -b "$RAIZ" ] || erro "A particao do sistema nao apareceu. Parei aqui; nenhuma particao existente foi apagada."
+elif [ "$MODO" = "apagar" ]; then
   parted -s "$DEV" mklabel gpt
   parted -s "$DEV" mkpart bios_grub 1MiB 2MiB
   parted -s "$DEV" set 1 bios_grub on
@@ -236,11 +429,14 @@ else
   [ -n "$RAIZ" ] && [ -b "$RAIZ" ] || erro "A particao nova do ZIM OS nao apareceu. O Windows ja encolheu, mas nada dele foi apagado. Use o Reparar meu ZIM OS nesta ISO ou tente de novo."
 fi
 mkfs.ext4 -F -L ZIMOS "$RAIZ"
+[ -n "$SWAP_PART" ] && mkswap -L ZIMSWAP "$SWAP_PART"
+[ -n "$HOME_PART" ] && mkfs.ext4 -F -L ZIMHOME "$HOME_PART"
 
 mkdir -p "$ALVO"
 mount "$RAIZ" "$ALVO"
-mkdir -p "$ALVO/boot/efi"
+mkdir -p "$ALVO/boot/efi" "$ALVO/home"
 mount "$ESP" "$ALVO/boot/efi"
+[ -n "$HOME_PART" ] && mount "$HOME_PART" "$ALVO/home"
 
 copiar() {
   echo "10"; echo "# Preparando as particoes..."
@@ -259,6 +455,17 @@ else copiar; fi
 UUID=$(blkid -s UUID -o value "$RAIZ")
 EUUID=$(blkid -s UUID -o value "$ESP")
 printf "UUID=%s / ext4 defaults 0 1\nUUID=%s /boot/efi vfat umask=0077 0 1\n" "$UUID" "$EUUID" > "$ALVO/etc/fstab"
+if [ -n "$HOME_PART" ]; then
+  printf "UUID=%s /home ext4 defaults 0 2\n" "$(blkid -s UUID -o value "$HOME_PART")" >> "$ALVO/etc/fstab"
+fi
+if [ -n "$SWAP_PART" ]; then
+  printf "UUID=%s none swap sw 0 0\n" "$(blkid -s UUID -o value "$SWAP_PART")" >> "$ALVO/etc/fstab"
+elif [ "$SWAP_TIPO" = "arquivo" ]; then
+  fallocate -l "${SWAP_GB}G" "$ALVO/swapfile" 2>/dev/null || dd if=/dev/zero of="$ALVO/swapfile" bs=1M count=$((SWAP_GB * 1024)) status=none
+  chmod 600 "$ALVO/swapfile"
+  mkswap "$ALVO/swapfile" >/dev/null
+  printf "/swapfile none swap sw 0 0\n" >> "$ALVO/etc/fstab"
+fi
 
 mkdir -p "$ALVO/boot/grub/themes/zim" "$ALVO/etc/default"
 cp /usr/share/zim-os/grub-theme/theme.txt "$ALVO/boot/grub/themes/zim/theme.txt" 2>/dev/null || true
@@ -277,16 +484,25 @@ chroot "$ALVO" /bin/sh -c "
   id $USUARIO >/dev/null 2>&1 || useradd -m -s /bin/bash -G sudo,audio,video,netdev $USUARIO
   printf '%s:%s\n' '$USUARIO' '$SENHA' | chpasswd
   sed -i 's/^autologin-user=.*/autologin-user=$USUARIO/' /etc/lightdm/lightdm.conf.d/20-zim-os.conf 2>/dev/null || true
-  grub-install --target=i386-pc $DEV 2>/dev/null || true
+  grub-install --target=i386-pc $BOOT_DEV 2>/dev/null || true
   grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id='ZIM OS' 2>/dev/null || true
   grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id='ZIM OS' --removable 2>/dev/null || true
   update-grub
 " || erro "A copia terminou, mas o menu de inicializacao falhou. Use a opcao Reparar meu ZIM OS nesta ISO para consertar sem formatar."
 for d in run dev/pts dev sys proc; do umount "$ALVO/$d" 2>/dev/null || true; done
 umount "$ALVO/boot/efi" 2>/dev/null || true
+umount "$ALVO/home" 2>/dev/null || true
 umount "$ALVO" 2>/dev/null || true
 
-if [ "$MODO" = "dual" ]; then
+if [ "$MODO" = "manual" ]; then
+  aviso "Pronto! O ZIM OS foi instalado do seu jeito (manual).
+
+Sistema: $RAIZ_GB GB. Swap: $SWAP_TEXTO.
+Arquivos pessoais (/home): $HOME_TEXTO.
+
+Tire o pendrive/ISO e reinicie o computador.
+Bem-vindo ao ZIM OS!"
+elif [ "$MODO" = "dual" ]; then
   aviso "Pronto! O ZIM OS foi instalado DO LADO DO WINDOWS.
 
 Ao ligar o computador, aparece o menu do ZIM OS:

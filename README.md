@@ -185,16 +185,32 @@ configurações para uma pasta ou pendrive escolhido, e restaura depois
 com confirmação, sem apagar nada.
 
 
-## Instalar do lado do Windows e recuperação (1.7)
+## Instalar: automático, do lado do Windows ou manual (1.8)
 
-O instalador do ZIM OS é próprio, bonito e em português simples. Ele
-oferece dois modos: apagar o disco e instalar só o ZIM OS, ou
-**instalar do lado do Windows**, encolhendo só o espaço livre do
-Windows e criando um menu de inicialização com a marca do ZIM OS
-para escolher o sistema ao ligar. Se algo parecer arriscado
-(Windows hibernando, pouco espaço, formato antigo), ele para e
-explica, sem forçar. Ao escolher essa opção aparece um aviso de que ela está em **BETA (fase de teste)**, pode ter bugs, e só continua quem confirmar entendendo o risco (botões **Entendi, continuar** / **Voltar**). Faça backup antes e teste em máquina virtual
-primeiro: é a parte mais delicada.
+O instalador do ZIM OS é próprio, bonito e em português simples, com
+três opções, como nos instaladores conhecidos:
+
+1. **Automático**: apaga o disco escolhido e instala só o ZIM OS.
+2. **Do lado do Windows**: mantém o Windows, encolhendo só o espaço
+   livre dele, com menu de inicialização do ZIM OS para escolher o
+   sistema ao ligar. Aparece um aviso **BETA (fase de teste)** antes,
+   com botões **Entendi, continuar** / **Voltar**.
+3. **Manual (avançado)**: para quem sabe o que está fazendo. Mostra
+   os discos e partições existentes e deixa escolher o tamanho do
+   sistema (mínimo 15 GB), o **swap** — partição separada, arquivo
+   dentro do sistema ou nenhum, com recomendação conforme a RAM
+   (até 8 GB de RAM, swap do tamanho da RAM; acima, 4 GB) —,
+   /home separado ou não, e onde fica a inicialização. Dá para usar
+   só o espaço livre não particionado ou apagar o disco e repartir.
+   Antes de aplicar, um resumo final mostra exatamente o que vai
+   acontecer; apagar um disco com Windows exige digitar
+   **APAGAR WINDOWS**.
+
+Se algo parecer arriscado ou não couber, o instalador para e explica,
+sem forçar. Faça backup antes e teste em máquina virtual primeiro:
+partição é a parte mais delicada, e o modo manual ainda não foi
+testado numa instalação real.
+
 
 A ISO também tem **Reparar meu ZIM OS**: conserta a inicialização,
 confere o disco e recupera arquivos para um pendrive, sem formatar.

@@ -10,6 +10,37 @@ quiser, aperta **Depois** e nada muda no seu computador.
 > com o dono do projeto. Se você achar algum problema, avise a gente
 > para arrumarmos.
 
+## Versão 1.8 — Instalar manualmente, do seu jeito
+
+### O que chegou
+
+- O instalador agora tem **três opções**, como nos instaladores
+  conhecidos: **Automático** (apaga o disco e instala só o ZIM OS),
+  **Do lado do Windows** (mantém o Windows, com o aviso BETA) e
+  **Manual (avançado)**, para quem sabe o que está fazendo.
+- No **Manual**, você escolhe: tamanho da partição do sistema,
+  tamanho do **swap** (a ajuda da memória RAM), arquivos pessoais
+  (/home) separados ou não, e onde fica a inicialização.
+- O swap pode ser **partição separada**, **arquivo dentro do
+  sistema** ou **nenhum** (só o zram, que já vem ligado). O
+  instalador mostra quanto de RAM o PC tem e recomenda um tamanho:
+  até 8 GB de RAM, swap do tamanho da RAM; acima disso, 4 GB.
+- Dá para usar só o **espaço livre** do disco, sem apagar as
+  partições que já existem, ou apagar o disco inteiro e repartir
+  do seu jeito. Antes ele mostra os discos e partições que existem.
+
+### Segurança, sendo bem honesto
+
+- O sistema precisa de pelo menos **15 GB**; abaixo disso o
+  instalador para e explica. Se os tamanhos não couberem no disco
+  ou no espaço livre, ele para também. Nada é forçado.
+- Antes de aplicar, aparece um **resumo final** mostrando
+  exatamente o que vai acontecer, e você confirma digitando a
+  frase pedida. Se houver um Windows no disco que vai ser apagado,
+  a confirmação é ainda mais forte: **APAGAR WINDOWS**.
+- O modo manual ainda não foi testado numa instalação de verdade.
+  Teste primeiro no VirtualBox, com backup feito.
+
 ## Versão 1.7 — Instalar do lado do Windows e modo de recuperação
 
 ### O que chegou

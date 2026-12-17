@@ -253,3 +253,29 @@ modo de recuperacao na ISO e instalador bonito/personalizado.
     (botoes Entendi, continuar / Voltar), registrado em
     NOVIDADES.md e README.
 [ ] Teste real de dual boot no VirtualBox (aguardando o Noob).
+
+ATUALIZACAO 2026-12-17 (versao 1.8 - instalar manualmente)
+------------------------------------------------------------
+Pedido do Noob: opcoes como nos instaladores conhecidos -
+automatico (apaga tudo), do lado do Windows (ja tinha, BETA) e
+manual, escolhendo sistema/swap/etc. Base pesquisada na web
+(Calamares/Ubiquity): raiz /, EFI 300-512 MB, /home separado
+opcional, swap conforme RAM (arquivo ou particao).
+[x] zim-instalar com 3 opcoes. Manual (avancado, com aviso):
+    lista discos/particoes, tamanho do sistema (min 15 GB),
+    swap particao/arquivo/nenhum com recomendacao pela RAM
+    (ate 8 GB RAM = tamanho da RAM; acima, 4 GB), /home
+    separado opcional (tamanho ou resto), disco da inicializacao.
+[x] Manual usa espaco livre nao particionado (parted print free,
+    reaproveita ESP vfat sem formatar ou cria 512 MB) ou apaga o
+    disco e reparte (GPT+bios_grub+ESP+raiz+swap+home).
+    Validacoes: minimo, soma cabe no disco/livre, resumo final,
+    confirmacao digitada (INSTALAR MANUAL / APAGAR /
+    APAGAR WINDOWS se houver Windows no disco apagado).
+[x] fstab com /home e swap (particao ou /swapfile 600+mkswap);
+    GRUB no disco de inicializacao escolhido.
+[x] NOVIDADES.md 1.8 + README 3 opcoes, limites honestos, IA.
+[x] Teste: sh -n OK; dry-run com stubs (manual livre swap
+    particao+home, manual apagar arquivo swap, sistema 5 GB
+    barrado, automatico, dual BETA voltar). Sem disco real.
+[ ] Compilacao no GitHub e teste real no VirtualBox (aguardando).
