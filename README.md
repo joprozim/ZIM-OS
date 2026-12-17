@@ -68,6 +68,8 @@ O consumo real depende de drivers, GPU, serviços, memória compartilhada, naveg
 O repositório inclui o workflow `.github/workflows/build-iso.yml`. Na página do GitHub, abra **Actions**, selecione **Build ZIM OS ISO** e use **Run workflow** para iniciar manualmente. O workflow executa diretamente na máquina virtual Ubuntu do GitHub Actions (sem container Docker), instala `live-build` e `debootstrap`, e roda a configuração e a compilação com privilégios de administrador.
 
 
+O `auto/config` define explicitamente `--initsystem systemd` e deixa de passar `--debian-installer none`: o live-build já usa como padrão uma imagem sem instalador. Isso evita a etapa binária que rejeitou a variante `none` nesta versão instalada no runner.
+
 O `auto/config` define explicitamente `--initsystem systemd`. Assim, o próprio live-build gera a lista de pacotes do sistema live com `live-config-systemd`, em vez de selecionar `live-config-sysvinit`. Os pacotes `live-config` e seu backend não são duplicados na lista personalizada; essa seleção fica sob controle do live-build.
 
 A configuração desativa a entrada automática de segurança antiga do live-build e adiciona explicitamente o repositório correto `trixie-security` para a compilação e para o sistema final. Também desativa a descoberta automática de firmware do live-build: a versão instalada tenta baixar `Contents-amd64.gz` de um caminho antigo que retorna 404. Os pacotes de firmware necessários já estão declarados na lista do ZIM OS (`firmware-linux` e `firmware-linux-free`), então essa descoberta duplicada não é necessária. A instalação de firmware continua habilitada pelos pacotes explícitos.
