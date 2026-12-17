@@ -61,4 +61,4 @@ ainda precisam de validação em execução.
 
 ÚLTIMA ATUALIZAÇÃO
 ------------------
-2026-12-17 — Identidade visual base, menu Rofi e sessão gráfica configurados.
+2026-12-16 — Identidade visual base, menu Rofi e sessão gráfica configurados.
