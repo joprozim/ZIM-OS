@@ -10,6 +10,18 @@ if ! command -v lb >/dev/null 2>&1; then
   exit 1
 fi
 
+# Ferramentas da etapa binaria (ISO): o workflow instala o live-build com
+# --no-install-recommends, entao xorriso/syslinux podem faltar no host.
+if ! command -v xorriso >/dev/null 2>&1 || [ ! -e /usr/lib/ISOLINUX/isolinux.bin ]; then
+  if command -v apt-get >/dev/null 2>&1; then
+    echo "Instalando ferramentas da ISO (xorriso, syslinux, grub)..."
+    apt-get update
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      xorriso isolinux syslinux-common syslinux-utils squashfs-tools \
+      mtools dosfstools grub-pc-bin grub-efi-amd64-bin
+  fi
+fi
+
 ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT_DIR"
 if [ ! -f config/package-lists/zim-os.list.chroot ]; then

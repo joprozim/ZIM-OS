@@ -85,3 +85,11 @@ ATUALIZAÇÃO 2026-12-17 (etapa 1 com o Muse)
     limitação da máquina de compilação, não do ZIM OS. O caminho é o
     GitHub Actions (ubuntu-24.04), que dispara ao enviar auto/ ou config/.
     Aguardando o resultado da compilação no Actions.
+
+[x] Compilação #11 no Actions falhou em 7m12s (exit code 1, sem artefato).
+    Log completo exige login; causa provável: o workflow instalava o
+    live-build com --no-install-recommends, sem as ferramentas da etapa
+    binária (xorriso, isolinux/syslinux, squashfs-tools, mtools, grub).
+    O app do GitHub nao tem permissao para alterar workflow, entao a
+    correcao foi no auto/build: ele instala xorriso/syslinux/grub se
+    faltarem. Aguardando compilacao #12.
