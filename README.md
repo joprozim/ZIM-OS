@@ -2,18 +2,28 @@
 
 **Uma distribuição Linux gamer, leve e prática, baseada em Debian.**
 
-O ZIM OS nasce com uma meta técnica clara: oferecer uma área de trabalho bonita e responsiva, mantendo o consumo de memória abaixo de 1 GB em repouso no perfil de referência — sem remover componentes essenciais de segurança ou quebrar atualizações.
+O ZIM OS é uma distribuição própria construída a partir do Debian 13 (Trixie). A base Debian fornece os pacotes e a infraestrutura; a ISO do ZIM OS inicializa diretamente no seu próprio sistema live, com identidade visual, sessão gráfica e configurações próprias. Não é um tema ou aplicativo instalado por cima de outro Linux.
 
-> **Estado atual:** estrutura inicial do projeto. Ainda não existe ISO pronta. Os números de RAM e tamanho final são metas, não resultados medidos.
+> **Estado atual:** estrutura e configurações iniciais versionadas. Ainda não existe ISO pronta. Os números de RAM e tamanho final são metas, não resultados medidos.
 
 ## Identidade
 
 - **Nome:** ZIM OS
 - **Edição:** Gaming
 - **Base:** Debian 13 (Trixie), arquitetura amd64
-- **Interface inicial:** Openbox + Tint2 + Rofi, com tema escuro/neon
+- **Interface:** Openbox + Tint2 + Rofi
+- **Visual:** fundo escuro, linhas geométricas e acentos ciano
 - **Idioma padrão pretendido:** Português do Brasil
-- **Objetivo:** leveza, estabilidade, compatibilidade e aparência gamer
+
+## O que já está configurado
+
+- Wallpaper vetorial próprio em `/usr/share/backgrounds/zim-os/zim-gaming.svg`.
+- Tema Rofi escuro/neon para busca de aplicativos, comandos e janelas.
+- Sessão LightDM chamada **ZIM OS Gaming**, iniciando Openbox.
+- Atalhos: Super+D (aplicativos), Super+R (comandos), Super+E (arquivos) e Super+Enter (terminal).
+- Inicialização do wallpaper, compositor, painel e indicador de rede.
+
+Essas configurações foram adicionadas ao repositório, mas ainda precisam ser validadas dentro de uma ISO inicializada.
 
 ## Metas de engenharia
 
@@ -39,8 +49,15 @@ O consumo real depende de drivers, GPU, serviços, memória compartilhada, naveg
 │   ├── build
 │   └── clean
 └── config/
-    └── package-lists/
-        └── zim-os.list.chroot
+    ├── package-lists/
+    └── includes.chroot/
+        ├── etc/
+        │   ├── lightdm/
+        │   └── xdg/
+        └── usr/share/
+            ├── backgrounds/zim-os/
+            ├── rofi/themes/
+            └── xsessions/
 ```
 
 ## Construir a ISO
@@ -79,8 +96,7 @@ sudo ./auto/clean
 
 ## Decisões importantes
 
-- A primeira versão usa Openbox para reduzir o peso da sessão gráfica.
-- O visual gamer será construído com componentes leves e configurações próprias.
+- A primeira versão usa Openbox para reduzir o peso da sessão.
 - Steam, Proton, launchers e jogos não serão instalados por padrão: são opcionais e podem consumir bastante espaço.
 - Não desativaremos atualizações, paginação ou mecanismos de segurança apenas para melhorar números de benchmark.
 - Antes de distribuir uma ISO, verificaremos inicialização, rede, áudio, vídeo, suspensão, instalação e atualizações.
