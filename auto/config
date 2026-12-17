@@ -15,6 +15,6 @@ lb config noauto \
   --security false \
   --apt-indices false \
   --memtest none \
-  --firmware-chroot true \
+  --firmware-chroot false \
   --firmware-binary true \
   "${@}"
