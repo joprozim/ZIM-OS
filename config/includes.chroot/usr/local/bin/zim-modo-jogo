@@ -1,0 +1,19 @@
+#!/bin/sh
+# ZIM OS Modo Jogo: liga/desliga otimizacoes com um clique.
+STATE="$HOME/.cache/zim-modo-jogo"
+mkdir -p "$HOME/.cache"
+notify() { command -v notify-send >/dev/null && notify-send "ZIM OS" "$1" || echo "$1"; }
+if [ -f "$STATE" ]; then
+  rm -f "$STATE"
+  pkill -x picom >/dev/null 2>&1 || true
+  picom --config /etc/xdg/picom.conf >/dev/null 2>&1 &
+  notify "Modo Jogo desligado"
+else
+  : > "$STATE"
+  pkill -x picom >/dev/null 2>&1 || true
+  command -v gamemoded >/dev/null && gamemoded -r >/dev/null 2>&1 || true
+  for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+    [ -w "$g" ] && echo performance > "$g" 2>/dev/null || true
+  done
+  notify "Modo Jogo LIGADO: GameMode ativo, efeitos desligados"
+fi

@@ -6,6 +6,8 @@
 <item label="Arquivos"><action name="Execute"><command>pcmanfm</command></action></item>
 <item label="Terminal"><action name="Execute"><command>xfce4-terminal</command></action></item>
 <separator/>
+<item label="Modo Jogo (ligar/desligar)"><action name="Execute"><command>/usr/local/bin/zim-modo-jogo</command></action></item>
+<item label="Aplicativos Windows (opcional)"><action name="Execute"><command>xfce4-terminal -e /usr/local/bin/zim-apps-windows</command></action></item>
 <item label="Papel de parede"><action name="Execute"><command>/usr/local/bin/zim-papel-de-parede</command></action></item>
 <item label="Instalar ZIM OS"><action name="Execute"><command>xfce4-terminal -e sudo /usr/local/bin/zim-instalar</command></action></item>
 <separator/>

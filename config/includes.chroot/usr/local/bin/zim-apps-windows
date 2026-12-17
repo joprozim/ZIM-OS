@@ -1,0 +1,20 @@
+#!/bin/sh
+# ZIM OS: suporte a aplicativos de Windows (Wine) e OPCIONAL.
+# Nao vem instalado para a ISO continuar leve. So instala se o
+# usuario confirmar aqui, com internet.
+echo "Aplicativos de Windows no ZIM OS (opcional)"
+echo
+if command -v wine >/dev/null 2>&1; then
+  echo "O suporte ja esta instalado. Para abrir um programa .exe:"
+  echo "  wine programa.exe"
+  exit 0
+fi
+echo "Isso baixa e instala o Wine (algumas centenas de MB)."
+printf "Quer instalar agora? [s/N] "
+read -r resp
+case "$resp" in
+  s|S|sim|SIM)
+    sudo apt-get update && sudo apt-get install -y --no-install-recommends wine
+    echo "Pronto. Abra programas com: wine programa.exe" ;;
+  *) echo "Nada foi instalado." ;;
+esac

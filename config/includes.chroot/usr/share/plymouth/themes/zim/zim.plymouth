@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=ZIM OS
+Description=Tela de inicializacao do ZIM OS
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/zim
+ScriptFile=/usr/share/plymouth/themes/zim/zim.script

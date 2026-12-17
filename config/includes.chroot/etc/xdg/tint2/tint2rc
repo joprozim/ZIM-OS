@@ -31,6 +31,7 @@ launcher_item_app = /usr/share/applications/zim-menu.desktop
 launcher_item_app = /usr/share/applications/zim-firefox.desktop
 launcher_item_app = /usr/share/applications/zim-arquivos.desktop
 launcher_item_app = /usr/share/applications/zim-terminal.desktop
+launcher_item_app = /usr/share/applications/zim-modo-jogo.desktop
 taskbar_mode = single_desktop
 taskbar_padding = 4 2 4
 taskbar_background_id = 0

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Modo Jogo
+Comment=Ligar/desligar otimizacoes para jogar
+Exec=/usr/local/bin/zim-modo-jogo
+Icon=/usr/share/icons/zim/jogo.svg
+Terminal=false
+Categories=Game;System;

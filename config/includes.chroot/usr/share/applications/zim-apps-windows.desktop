@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Aplicativos Windows (opcional)
+Comment=Ativar suporte a programas .exe quando quiser
+Exec=xfce4-terminal -e /usr/local/bin/zim-apps-windows
+Icon=/usr/share/icons/zim/menu.svg
+Terminal=false
+Categories=System;

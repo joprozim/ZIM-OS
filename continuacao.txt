@@ -145,3 +145,30 @@ ETAPA 2 (2026-12-17, apos teste da 1.0 no VirtualBox, ISO de 1,17 GB):
   (9999-zim-autologin) cria/garante usuario zim, grupo nopasswdlogin,
   senha live e reescreve a config do LightDM com autologin-session;
   sessao chama o script via /bin/sh. Aguardando nova compilacao e teste.
+
+ATUALIZACAO 2026-12-17 (etapa 3)
+---------------------------------
+Autorizada pelo Noob ("Autorizo continuar no ZIM-OS") apos aviso de risco
+ao sincronizar o repositorio. Itens da etapa 3 implementados no codigo:
+[x] Idiomas/manuais/docs removidos no hook (mantem pt e en).
+[x] Firmware so do necessario: amd/realtek/iwlwifi/atheros + linux-free
+    (sem pacote gigante de firmware; Wi-Fi e video comuns mantidos).
+[x] Fontes enxutas: so DejaVu core.
+[x] Papeis de parede vetoriais leves (poucos KB cada).
+[x] Limpeza final: caches do apt, listas e logs removidos no hook.
+[x] zram (systemd-zram-generator, metade da RAM ate 2 GB, zstd).
+[x] Botao Modo Jogo na barrinha e no menu (GameMode, desliga efeitos,
+    aviso na tela; clicar de novo desliga).
+[x] Protecao anti-travamento (earlyoom, so age com memoria no limite).
+[x] Checksum SHA256: o workflow ja gera SHA256SUMS junto da ISO.
+[x] Firewall nftables ligado de fabrica (entrada bloqueada, saida e
+    rede local de jogos liberadas).
+[x] Tela de inicializacao Plymouth com logo ZIM OS e pontinhos de
+    carregamento, quiet splash sem linhas de comando; fallback seguro
+    se o tema falhar.
+[x] Aplicativos Windows (Wine) apenas como opcao no menu: nao vem
+    instalado; so baixa se o usuario confirmar (ISO continua leve).
+[ ] Medir tamanho da ISO da etapa 3 e RAM no VirtualBox (teste do Noob).
+Etapa 4 (depois): MangoHud, Proton/Steam, boas-vindas, tema, menu
+bonito, pos-instalacao, aviso de atualizacao, tela de bloqueio,
+saude do PC. Etapa 5: backup com 1 botao.

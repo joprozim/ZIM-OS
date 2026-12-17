@@ -1,4 +1,4 @@
-# ZIM OS etapa 2 - enxuto (apt-recommends desligado no auto/config)
+# ZIM OS etapa 3 - enxuto (apt-recommends desligado no auto/config)
 live-boot
 # live-config cria o usuario zim e o login automatico no modo live;
 # sem ele (apt-recommends desligado) cai na tela de senha do LightDM
@@ -79,3 +79,12 @@ isolinux
 syslinux-common
 syslinux-utils
 genisoimage
+
+# Etapa 3: desempenho, protecao e tela de inicializacao com logo
+systemd-zram-generator
+earlyoom
+nftables
+plymouth
+plymouth-themes
+libnotify-bin
+librsvg2-bin

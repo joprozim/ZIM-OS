@@ -132,3 +132,14 @@ Usar `free -h`, `systemd-analyze` e `ps_mem` (quando instalado). Comparar sempre
 ## Licença
 
 A configuração e os scripts deste repositório são distribuídos sob a licença MIT. Os pacotes incluídos mantêm suas próprias licenças. O nome e a identidade visual ZIM OS são do projeto.
+
+## Conferir se a ISO baixou certa
+
+Junto da ISO vem o arquivo `SHA256SUMS`. No Linux, na pasta do download:
+
+```bash
+sha256sum -c SHA256SUMS
+```
+
+Se aparecer `OK`, o download esta certinho. No Windows, use
+`certutil -hashfile arquivo.iso SHA256` e compare com o texto do arquivo.

@@ -1,8 +1,25 @@
 #!/bin/sh
-# Enxugar a ISO: manuais, docs e traducoes que nao usamos
+# ZIM OS etapa 3: enxugar + ativar servicos leves
 set -e
-rm -rf /usr/share/man/* /usr/share/doc/* /usr/share/info/*
+# Idiomas/manuais/docs que ninguem usa (mantem pt e en)
+rm -rf /usr/share/man/* /usr/share/doc/* /usr/share/info/* \
+       /usr/share/gtk-doc /usr/share/lintian /usr/share/bug
 find /usr/share/locale -mindepth 1 -maxdepth 1 ! -name 'pt_BR' ! -name 'pt' ! -name 'en_US' ! -name 'en_GB' -exec rm -rf {} +
-rm -rf /var/cache/apt/archives/*.deb /var/lib/apt/lists/*
-chmod +x /usr/local/bin/zim-session /usr/local/bin/zim-instalar /usr/local/bin/zim-papel-de-parede
+# Limpeza final da compilacao
+rm -rf /var/cache/apt/archives/*.deb /var/lib/apt/lists/* /var/log/*.log
+apt-get clean || true
+# Permissoes dos scripts do ZIM
+chmod +x /usr/local/bin/zim-* || true
 chmod +x /etc/skel/Desktop/*.desktop || true
+# Firewall + anti-travamento ligados de fabrica
+systemctl enable nftables earlyoom || true
+# Tela de inicializacao com logo (Plymouth), sem linhas de comando.
+# Se algo falhar, o boot continua normal (fallback seguro).
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+  if command -v rsvg-convert >/dev/null 2>&1; then
+    rsvg-convert -w 420 -h 180 /usr/share/plymouth/themes/zim/logo.svg -o /usr/share/plymouth/themes/zim/logo.png || true
+    rsvg-convert -w 14 -h 14 /usr/share/plymouth/themes/zim/dot.svg -o /usr/share/plymouth/themes/zim/dot.png || true
+  fi
+  plymouth-set-default-theme zim || plymouth-set-default-theme spinner || true
+  update-initramfs -u || true
+fi

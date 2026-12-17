@@ -10,7 +10,7 @@ lb config noauto \
   --binary-images iso-hybrid \
   --initsystem systemd \
   --archive-areas "main contrib non-free non-free-firmware" \
-  --bootappend-live "boot=live components username=zim hostname=zim-os locales=pt_BR.UTF-8 keyboard-layouts=br" \
+  --bootappend-live "boot=live components username=zim hostname=zim-os locales=pt_BR.UTF-8 keyboard-layouts=br quiet splash loglevel=3 systemd.show_status=false vt.global_cursor_default=0" \
   --apt-recommends false \
   --compression xz \
   --security false \
