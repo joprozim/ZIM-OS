@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+# ZIM OS Gaming Edition — Debian 13 (Trixie), amd64.
+# Run from the repository root on a Debian 13 build host.
+lb config noauto \
+  --mode debian \
+  --distribution trixie \
+  --architectures amd64 \
+  --binary-images iso-hybrid \
+  --debian-installer none \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --bootappend-live "boot=live components username=zim hostname=zim-os locales=pt_BR.UTF-8 keyboard-layouts=br" \
+  --apt-recommends true \
+  --apt-indices false \
+  --memtest none \
+  --firmware-chroot true \
+  --firmware-binary true \
+  "${@}"
