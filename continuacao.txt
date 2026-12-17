@@ -27,6 +27,7 @@ JÁ FEZ
 [x] Atalhos de teclado para menu, comandos, arquivos e terminal adicionados.
 [x] Repositório de segurança Debian 13 configurado como trixie-security.
 [x] Firmware declarado na lista de pacotes do sistema.
+[x] Backend systemd do live-config selecionado explicitamente na lista de pacotes.
 [x] Descoberta automática de firmware do live-build desativada para evitar
     consulta ao índice Contents-amd64.gz em caminho inexistente.
 [x] README e instruções de compilação atualizados.
@@ -39,6 +40,7 @@ NÃO FEZ / PRÓXIMAS ETAPAS
 [x] Workflow GitHub Actions criado para compilar a ISO em ambiente Debian 13 amd64.
 [ ] Executar e concluir com sucesso a primeira compilação em Debian 13 amd64.
 [ ] Confirmar que a correção do índice de firmware permite avançar no build.
+[x] Corrigido conflito entre live-config-sysvinit/sysvinit-core e systemd-sysv selecionando live-config-systemd explicitamente.
 [ ] Corrigir eventuais novos erros apontados pelo live-build/Actions.
 [ ] Inicializar ISO em VM UEFI e BIOS.
 [ ] Verificar login, Openbox, painel, menu, terminal e arquivos.
@@ -61,7 +63,7 @@ REGRAS
 
 ESTADO DOS TESTES
 -----------------
-A compilação anterior instalou o sistema base e acessou corretamente
+A compilação mais recente passou pela etapa de descoberta de firmware e instalou os pacotes principais, mas falhou ao resolver o backend de live-config: o APT selecionou live-config-sysvinit, que exige sysvinit-core e conflita com systemd-sysv. A lista agora seleciona live-config-systemd explicitamente. Esta correção ainda precisa ser validada por uma nova compilação. A compilação anterior instalou o sistema base e acessou corretamente
 trixie-security. Depois falhou porque o live-build tentou baixar
 Contents-amd64.gz do caminho antigo no nível da distribuição, que retorna
 404. A configuração agora desativa apenas essa descoberta automática de
@@ -71,5 +73,5 @@ essa correção. A ISO ainda NÃO foi gerada, inicializada ou testada.
 
 ÚLTIMA ATUALIZAÇÃO
 ------------------
-2026-12-17 — Desativada a descoberta automática de firmware do live-build;
+2026-12-17 — Selecionado explicitamente live-config-systemd para evitar conflito com systemd-sysv. Desativada a descoberta automática de firmware do live-build;
 pacotes de firmware continuam explícitos na lista do ZIM OS.
