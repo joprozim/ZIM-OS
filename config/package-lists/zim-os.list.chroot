@@ -1,5 +1,9 @@
 # ZIM OS etapa 2 - enxuto (apt-recommends desligado no auto/config)
 live-boot
+# live-config cria o usuario zim e o login automatico no modo live;
+# sem ele (apt-recommends desligado) cai na tela de senha do LightDM
+live-config
+live-config-systemd
 systemd-sysv
 sudo
 dbus

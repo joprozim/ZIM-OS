@@ -129,3 +129,12 @@ ETAPA 2 (2026-12-17, apos teste da 1.0 no VirtualBox, ISO de 1,17 GB):
 - Compilacao #15 SUCESSO (7m04s): artefato zim-os-gaming-amd64-iso
   com 696 MB (antes 1,17 GB na 1.0). Abaixo da meta de 900 MB e perto
   dos 650 MB. Falta o Noob testar barrinha/icones/instalador no VirtualBox.
+
+- Teste do Noob da ISO #15: apareceu tela de usuario/senha. Causa: a
+  lista de pacotes tinha live-boot mas nao live-config; com
+  apt-recommends desligado, ninguem criava o usuario zim nem o login
+  automatico, entao o LightDM caia no greeter. Correcao: live-config
+  e live-config-systemd explicitos na lista. Usuario do modo live:
+  zim, senha padrao do live-config: live (entrada automatica, sem
+  digitar). Na ISO #15 nao ha usuario valido para tentar. Aguardando
+  compilacao #16 e novo teste.
