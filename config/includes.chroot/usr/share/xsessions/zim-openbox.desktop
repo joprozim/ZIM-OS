@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=ZIM OS Gaming
+Comment=Lightweight ZIM OS desktop
+Exec=openbox-session
+TryExec=openbox-session
+Type=Application
+DesktopNames=ZIM;Openbox;
