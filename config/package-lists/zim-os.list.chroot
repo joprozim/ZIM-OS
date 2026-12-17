@@ -1,0 +1,77 @@
+# Core live system
+live-boot
+live-config
+systemd-sysv
+sudo
+dbus
+dbus-x11
+locales
+keyboard-configuration
+console-setup
+ca-certificates
+curl
+wget
+nano
+less
+htop
+procps
+pciutils
+usbutils
+
+# Graphics and lightweight gaming desktop
+xserver-xorg
+xinit
+openbox
+obconf
+tint2
+rofi
+picom
+lxappearance
+arc-theme
+papirus-icon-theme
+fonts-dejavu
+fonts-noto-core
+fonts-noto-color-emoji
+lightdm
+lightdm-gtk-greeter
+
+# File manager and utilities
+thunar
+file-roller
+gvfs
+gvfs-backends
+udisks2
+xfce4-terminal
+mousepad
+feh
+scrot
+
+# Network
+network-manager
+network-manager-gnome
+wireless-tools
+wpasupplicant
+
+# Audio
+pipewire
+pipewire-pulse
+wireplumber
+pavucontrol
+alsa-utils
+
+# Browser and media
+firefox-esr
+mpv
+
+# Graphics stack and firmware
+mesa-utils
+vulkan-tools
+firmware-linux
+firmware-linux-free
+
+# Fonts and archives
+fonts-liberation
+fonts-cantarell
+p7zip-full
+unzip
+zip
