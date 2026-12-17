@@ -18,6 +18,8 @@ JÁ FEZ
 [x] Base escolhida: Debian 13 (Trixie), 64 bits.
 [x] Estrutura inicial Debian Live Build adicionada.
 [x] Lista inicial de pacotes desktop adicionada.
+[x] Inicialização automática do compositor e painel configurada.
+[x] Primeira configuração visual escura/neon do painel Tint2 adicionada.
 [x] Documentação e instruções iniciais adicionadas.
 
 NÃO FEZ / PRÓXIMAS ETAPAS
