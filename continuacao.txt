@@ -25,6 +25,10 @@ JÁ FEZ
 [x] Tema Rofi escuro/neon criado para aplicativos, comandos e janelas.
 [x] Sessão gráfica LightDM/Openbox chamada ZIM OS Gaming configurada.
 [x] Atalhos de teclado para menu, comandos, arquivos e terminal adicionados.
+[x] Repositório de segurança Debian 13 configurado como trixie-security.
+[x] Firmware declarado na lista de pacotes do sistema.
+[x] Descoberta automática de firmware do live-build desativada para evitar
+    consulta ao índice Contents-amd64.gz em caminho inexistente.
 [x] README e instruções de compilação atualizados.
 [x] Este arquivo de continuação atualizado.
 
@@ -32,7 +36,9 @@ NÃO FEZ / PRÓXIMAS ETAPAS
 -------------------------
 [ ] Validar sintaxe e funcionamento de Rofi, Openbox, LightDM e wallpaper na ISO.
 [ ] Completar identidade visual com tema GTK, ícones e cursor consistentes.
-[x] Workflow GitHub Actions criado para compilar a ISO em ambiente Debian 13 amd64.\n[ ] Executar e concluir com sucesso a primeira compilação em Debian 13 amd64.
+[x] Workflow GitHub Actions criado para compilar a ISO em ambiente Debian 13 amd64.
+[ ] Executar e concluir com sucesso a primeira compilação em Debian 13 amd64.
+[ ] Confirmar que a correção do índice de firmware permite avançar no build.
 [ ] Corrigir eventuais novos erros apontados pelo live-build/Actions.
 [ ] Inicializar ISO em VM UEFI e BIOS.
 [ ] Verificar login, Openbox, painel, menu, terminal e arquivos.
@@ -41,7 +47,7 @@ NÃO FEZ / PRÓXIMAS ETAPAS
 [ ] Testar navegador, vídeo, USB, atualizações e suspensão.
 [ ] Medir RAM após login e em uso básico.
 [ ] Otimizar serviços com base em medições reais.
-[ ] Preparar Steam/Proton e ferramentas de jogos como opcionais.
+[ ] Preparar ferramentas de jogos como opcionais.
 [ ] Gerar checksum e documentação quando houver ISO validada.
 
 REGRAS
@@ -55,10 +61,15 @@ REGRAS
 
 ESTADO DOS TESTES
 -----------------
-Os arquivos de configuração foram enviados ao GitHub. A ISO ainda NÃO foi
-compilada, inicializada ou testada. Portanto, atalhos, tema, login e wallpaper
-ainda precisam de validação em execução.
+A compilação anterior instalou o sistema base e acessou corretamente
+trixie-security. Depois falhou porque o live-build tentou baixar
+Contents-amd64.gz do caminho antigo no nível da distribuição, que retorna
+404. A configuração agora desativa apenas essa descoberta automática de
+firmware; os pacotes firmware-linux e firmware-linux-free permanecem
+declarados na lista do sistema. A nova compilação ainda precisa confirmar
+essa correção. A ISO ainda NÃO foi gerada, inicializada ou testada.
 
 ÚLTIMA ATUALIZAÇÃO
 ------------------
-2026-12-17 — Corrigido o repositório de segurança Debian 13; nova compilação pendente.
+2026-12-17 — Desativada a descoberta automática de firmware do live-build;
+pacotes de firmware continuam explícitos na lista do ZIM OS.
