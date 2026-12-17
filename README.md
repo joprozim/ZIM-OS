@@ -62,6 +62,12 @@ O consumo real depende de drivers, GPU, serviços, memória compartilhada, naveg
 
 ## Construir a ISO
 
+### Compilação automática pelo GitHub Actions
+
+O repositório inclui o workflow `.github/workflows/build-iso.yml`. Na página do GitHub, abra **Actions**, selecione **Build ZIM OS ISO** e use **Run workflow** para iniciar manualmente. O workflow usa um ambiente Debian 13, instala `live-build`, executa a configuração e a compilação e, se tudo der certo, publica o arquivo ISO e o checksum como artefato por 7 dias. Commits em `auto/` ou `config/` também iniciam uma compilação.
+
+A presença do workflow não significa que a ISO já foi gerada: é necessário aguardar uma execução concluída com sucesso e conferir o artefato.
+
 **Ambiente recomendado:** Debian 13 amd64 atualizado, com conexão à internet e pelo menos 20 GB livres. A compilação deve ser feita em uma máquina virtual descartável ou computador de desenvolvimento, nunca no sistema principal.
 
 1. Instale as ferramentas:
