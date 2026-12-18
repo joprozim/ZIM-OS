@@ -136,7 +136,8 @@ alsa-firmware-loaders
 # Wi-Fi e rede: Intel, Realtek, Atheros, Broadcom, MediaTek/Ralink,
 # Marvell, TI, Zydas, Atmel, servidores antigos, Bluetooth, TV USB
 firmware-iwlwifi
-firmware-ipw2x00
+# firmware-ipw2x00 e firmware-ivtv: instalados pelo hook
+# 0500-zim-firmware-licenca (aceite de licenca via debconf)
 firmware-realtek
 firmware-atheros
 firmware-brcm80211
@@ -155,7 +156,6 @@ firmware-netronome
 firmware-marvell-prestera
 firmware-samsung
 firmware-siano
-firmware-ivtv
 bluez-firmware
 # Processador e firmware geral
 intel-microcode

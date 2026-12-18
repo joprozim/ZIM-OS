@@ -388,3 +388,12 @@ atalhos iguais aos do Windows (Alt+Tab, tecla Windows abre o menu).
     removido. Unicos com template de licenca na lista (intelwimax
     nao esta incluido).
 [ ] Compilacao 2.2.1 passar e ISO gerada (conferir em Actions).
+
+[x] 2.2.2 CORRECAO de verdade: erro repetiu igual (exit 123).
+    Preseed estava no repo com nomes certos, mas live-build
+    antigo do Ubuntu 24.04 nao aplicou antes dos pacotes.
+    Agora: preseed com seen true nos dois formatos
+    (.cfg.chroot e .chroot.cfg), DEBCONF_NONINTERACTIVE_SEEN
+    no auto/build, ipw2x00/ivtv fora da lista principal e
+    hook live 0500 que semeia debconf e instala os dois.
+[ ] Compilacao 2.2.2 passar e ISO gerada (conferir Actions).

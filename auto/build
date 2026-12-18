@@ -143,4 +143,5 @@ ZIMEOF
   done
 done
 
+export DEBCONF_NONINTERACTIVE_SEEN=true
 lb build noauto

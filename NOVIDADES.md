@@ -10,6 +10,17 @@ quiser, aperta **Depois** e nada muda no seu computador.
 > com o dono do projeto. Se você achar algum problema, avise a gente
 > para arrumarmos.
 
+## Versão 2.2.2 — Correção de verdade da compilação
+
+### Problema arrumado
+
+- **A correção anterior não tinha pegado**: a compilação falhou
+  de novo do mesmo jeito, porque o aceite de licença dos dois
+  drivers antigos não estava sendo aplicado antes da instalação.
+  Agora o aceite é registrado e os dois drivers são instalados
+  explicitamente numa etapa própria da receita. **Nenhum driver
+  foi removido.**
+
 ## Versão 2.2.1 — Correção da compilação (licença de drivers antigos)
 
 ### Problema arrumado

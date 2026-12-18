@@ -1,0 +1,16 @@
+#!/bin/sh
+# Drivers antigos que pedem aceite de licenca via debconf.
+# O preseed do live-build antigo do Ubuntu nao foi aplicado antes
+# da instalacao dos pacotes (erro repetiu na 2.2.1), entao aqui a
+# gente semeia o aceite e instala os dois explicitamente.
+set -eu
+export DEBIAN_FRONTEND=noninteractive
+export DEBCONF_NONINTERACTIVE_SEEN=true
+printf '%s\n' \
+  'firmware-ipw2x00 firmware-ipw2x00/license/accepted boolean true' \
+  'firmware-ipw2x00 firmware-ipw2x00/license/accepted seen true' \
+  'firmware-ivtv firmware-ivtv/license/accepted boolean true' \
+  'firmware-ivtv firmware-ivtv/license/accepted seen true' \
+  | debconf-set-selections
+apt-get update
+apt-get install -y --no-install-recommends firmware-ipw2x00 firmware-ivtv

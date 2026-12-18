@@ -1,5 +1,5 @@
 # Aceite de licenca de firmwares antigos que perguntam via debconf.
-# Sem isto a compilacao nao-interativa da ISO falha com
-# "agree question could not be asked" (firmware-ipw2x00 e firmware-ivtv).
 firmware-ipw2x00 firmware-ipw2x00/license/accepted boolean true
+firmware-ipw2x00 firmware-ipw2x00/license/accepted seen true
 firmware-ivtv firmware-ivtv/license/accepted boolean true
+firmware-ivtv firmware-ivtv/license/accepted seen true
