@@ -10,6 +10,33 @@ quiser, aperta **Depois** e nada muda no seu computador.
 > com o dono do projeto. Se você achar algum problema, avise a gente
 > para arrumarmos.
 
+## Versão 2.2 — Todos os drivers antigos + telinha para limpar
+
+### O que chegou
+
+- **Todos os drivers antigos dentro do sistema**: vídeo Intel
+  antigo e novo, AMD/ATI antigo e novo, NVIDIA, Cirrus, Matrox,
+  NeoMagic, 3dfx, vídeo de máquina virtual (VirtualBox/VMware) e
+  genéricos; áudio antigo e novo; Wi-Fi e rede Intel, Realtek,
+  Atheros, Broadcom, MediaTek/Ralink, Marvell e outros bem antigos;
+  Bluetooth; atualizações dos processadores Intel e AMD. A ideia é
+  funcionar em qualquer computador, mesmo bem velhinho. A ISO pode
+  crescer um pouco por isso; o importante continua sendo o sistema
+  instalado rodar leve, com pouca memória e pouco processador.
+- **Telinha "Drivers do ZIM OS"**: depois de instalar e configurar,
+  a tela de boas-vindas pergunta se você quer ver os drivers. Ela
+  mostra quais drivers estão **em uso no seu computador**, quais são
+  **essenciais** e quais **não são usados aqui**. Com um botão, você
+  desinstala os não usados e deixa só os que estão funcionando,
+  liberando espaço. Também dá para abrir depois, quando quiser,
+  pelo menu em **Drivers (limpar os antigos)**.
+- **Segurança da limpeza**: driver em uso e driver essencial nunca
+  entram na lista de remoção. Antes de desinstalar, o sistema
+  simula a operação; se alguma coisa a mais fosse sair junto, ele
+  cancela e avisa, sem quebrar vídeo, rede nem áudio. Pelo
+  pendrive a limpeza não é oferecida, porque lá todos os drivers
+  são necessários para funcionar em qualquer PC.
+
 ## Versão 2.1 — Correções do teste no pendrive
 
 O dono testou o ZIM OS num computador de verdade, pelo pendrive,

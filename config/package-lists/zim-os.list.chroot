@@ -111,19 +111,63 @@ e2fsprogs
 # A loja e so a lista/interface: nada e baixado na ISO.
 scrot
 
-# Drivers para hardware antigo (teste no pendrive do Noob):
-# video Intel/AMD/NVIDIA antigos, generico e maquina virtual
-xserver-xorg-video-intel
-xserver-xorg-video-ati
-xserver-xorg-video-nouveau
-xserver-xorg-video-fbdev
-xserver-xorg-video-qxl
-# Firmware de rede/wifi/audio de PC antigo e microcodigo do processador
-firmware-misc-nonfree
+# TODOS os drivers antigos dentro do sistema (pedido do Noob):
+# a ISO pode crescer; leve tem que ser o sistema instalado rodando.
+# Depois de instalado, a telinha "Drivers do ZIM OS" (zim-drivers)
+# mostra os em uso e oferece desinstalar os nao usados.
+# Video: metapacote com TODOS os drivers de video do Debian
+# (Intel, AMD/ATI antigo e novo, NVIDIA livre, Cirrus, Matrox,
+# NeoMagic, Geode, 3dfx, QXL/VirtualBox, VMware, genericos...)
+xserver-xorg-video-all
+# Aceleracao de video (Intel antigo/novo e Mesa geral)
+intel-media-va-driver
+i965-va-driver
+mesa-va-drivers
+mesa-vdpau-drivers
+# Firmware de video
+firmware-amd-graphics
+firmware-nvidia-graphics
+firmware-intel-graphics
+# Audio antigo e novo
 firmware-sof-signed
+firmware-intel-sound
+firmware-cirrus
+alsa-firmware-loaders
+# Wi-Fi e rede: Intel, Realtek, Atheros, Broadcom, MediaTek/Ralink,
+# Marvell, TI, Zydas, Atmel, servidores antigos, Bluetooth, TV USB
+firmware-iwlwifi
+firmware-ipw2x00
+firmware-realtek
+firmware-atheros
 firmware-brcm80211
+firmware-mediatek
+firmware-libertas
+firmware-ti-connectivity
+firmware-zd1211
+atmel-firmware
+firmware-bnx2
+firmware-bnx2x
+firmware-qlogic
+firmware-netxen
+firmware-myricom
+firmware-cavium
+firmware-netronome
+firmware-marvell-prestera
+firmware-samsung
+firmware-siano
+firmware-ivtv
+bluez-firmware
+# Processador e firmware geral
 intel-microcode
 amd64-microcode
+firmware-intel-misc
+firmware-qcom-soc
+firmware-qcom-media
+firmware-misc-nonfree
+firmware-linux-free
+# Deteccao de hardware para a telinha de drivers
+pciutils
+usbutils
 
 # Visual bonito (referencia: Mint/Zorin/elementary - coerencia visual,
 # icones consistentes, tipografia boa). A ISO pode crescer um pouco;

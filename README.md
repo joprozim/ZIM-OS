@@ -265,6 +265,19 @@ Atalhos iguais aos do Windows, para quem vem de lá não estranhar:
 > O ZIM OS foi criado com ajuda de inteligência artificial (IA),
 > junto com o dono do projeto.
 
+## Versão 2.2 — Todos os drivers antigos + telinha para limpar
+
+O sistema vem com **todos os drivers antigos** (vídeo Intel/AMD/
+NVIDIA e bem antigos, áudio, Wi-Fi/rede de várias marcas,
+Bluetooth, microcódigo Intel/AMD) para funcionar em qualquer PC.
+Depois de instalado, a tela de boas-vindas e o menu **Drivers
+(limpar os antigos)** mostram quais drivers estão em uso neste
+computador e oferecem desinstalar os não usados, deixando só os
+que funcionam aqui. Driver em uso ou essencial nunca é removido,
+e a limpeza é simulada antes: se algo a mais fosse sair junto,
+ela é cancelada com aviso. A ISO pode crescer com os drivers;
+leve tem que ser o sistema instalado rodando.
+
 ## Versão 2.1 — Correções do teste no pendrive
 
 Testado pelo dono num PC de verdade, pelo pendrive. Correções:

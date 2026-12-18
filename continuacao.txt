@@ -360,3 +360,22 @@ atalhos iguais aos do Windows (Alt+Tab, tecla Windows abre o menu).
     Regra do Noob: ISO pode crescer; leve e o sistema rodando.
 [ ] Compilacao 2.1 e teste dele no pendrive (logo, botoes, menu
     no canto, instalador abrindo, drivers no PC dele).
+
+[x] 2.2 todos os drivers antigos + telinha de limpeza (pedido Noob):
+    package list com xserver-xorg-video-all (todos os videos),
+    firmware de video/audio/wifi/rede antigos e novos (iwlwifi,
+    ipw2x00, realtek, atheros, brcm, mediatek, libertas, ti,
+    zd1211, atmel, bnx2/bnx2x, qlogic, netxen, myricom, cavium,
+    netronome, prestera, samsung, siano, ivtv, bluez), microcode
+    intel/amd, VA drivers, pciutils/usbutils. ISO pode crescer.
+[x] zim-drivers: detecta modulos carregados + fabricantes PCI/USB +
+    CPU, classifica em uso/essencial/nao usado; boas-vindas oferece
+    apos instalar (nao no pendrive), menu "Drivers (limpar os
+    antigos)" + .desktop + icone. Remocao so com confirmacao,
+    simulacao apt antes (se sair algo extra, cancela), terminal
+    mostrando. Essencial/em uso nunca oferecidos.
+[x] Teste 2.2: py_compile, --autoteste (PC ficticio Intel/Realtek:
+    em uso=13 pode tirar=38 essenciais=6, sem sobreposicao),
+    sh -n boas-vindas, XML menu OK, GUI simulada com zenity falso
+    (lista + aviso, nada removido). Sem remover nada de verdade.
+[ ] Compilacao 2.2 e teste dele (drivers no PC, telinha limpando).

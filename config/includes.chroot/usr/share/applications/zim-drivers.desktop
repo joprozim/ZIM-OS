@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Drivers do ZIM OS
+Comment=Veja os drivers em uso e limpe os antigos que o PC nao usa
+Exec=/usr/local/bin/zim-drivers
+Icon=/usr/share/icons/zim/drivers.svg
+Categories=System;Settings;

@@ -1,4 +1,13 @@
 #!/bin/sh
 [ -f "$HOME/.zim-boas-vindas" ] && exit 0
 touch "$HOME/.zim-boas-vindas"
-zenity --info --title="Bem-vindo ao ZIM OS" --width=460 --text="Bem-vindo ao ZIM OS!\n\n• Tecla Windows: abre o menu iniciar\n• Loja ZIM: instalar programas sem terminal e sem medo\n• Alt+Tab: troca de janela | Alt+F4: fecha a janela\n• Super+D: area de trabalho | Super+L: bloqueia a tela\n• Ctrl+Shift+Esc: Saude do PC | Print Screen: captura de tela\n• Botao Modo Jogo: deixa o PC focado no jogo\n• Shift+F12 no jogo: mostra o FPS (MangoHud)\n• Instalar ZIM OS: icone na area de trabalho\n• Atualizar ZIM OS: no menu, sem baixar a ISO de novo\n• Backup do ZIM OS: guarda seus arquivos com 1 botao\n\nLeve, rapido e feito para jogar." 2>/dev/null || true
+zenity --info --title="Bem-vindo ao ZIM OS" --width=460 --text="Bem-vindo ao ZIM OS!\n\n• Tecla Windows: abre o menu iniciar\n• Loja ZIM: instalar programas sem terminal e sem medo\n• Alt+Tab: troca de janela | Alt+F4: fecha a janela\n• Super+D: area de trabalho | Super+L: bloqueia a tela\n• Ctrl+Shift+Esc: Saude do PC | Print Screen: captura de tela\n• Botao Modo Jogo: deixa o PC focado no jogo\n• Shift+F12 no jogo: mostra o FPS (MangoHud)\n• Instalar ZIM OS: icone na area de trabalho\n• Atualizar ZIM OS: no menu, sem baixar a ISO de novo\n• Backup do ZIM OS: guarda seus arquivos com 1 botao\n• Drivers: limpa os drivers antigos que o seu PC nao usa\n\nLeve, rapido e feito para jogar." 2>/dev/null || true
+# Depois de instalado e configurado, oferece a limpeza de drivers antigos.
+# No pendrive (boot=live) nao oferece: la os drivers todos sao necessarios.
+if ! grep -q "boot=live" /proc/cmdline 2>/dev/null; then
+  if zenity --question --title="Drivers do ZIM OS" --width=520 \
+      --ok-label="Ver os drivers" --cancel-label="Agora nao" \
+      --text="O ZIM OS veio com todos os drivers antigos para funcionar em qualquer computador.\n\nQuer ver quais estao em uso no seu PC e desinstalar os que nao sao usados, deixando so os que estao funcionando?" 2>/dev/null; then
+    /usr/local/bin/zim-drivers &
+  fi
+fi

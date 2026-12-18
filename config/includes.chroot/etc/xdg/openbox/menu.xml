@@ -13,6 +13,7 @@
 <item label="Atualizar ZIM OS"><action name="Execute"><command>xfce4-terminal -e /usr/local/bin/zim-atualizar</command></action></item>
 <item label="Backup do ZIM OS"><action name="Execute"><command>/usr/local/bin/zim-backup</command></action></item>
 <item label="Saude do PC"><action name="Execute"><command>/usr/local/bin/zim-saude</command></action></item>
+<item label="Drivers (limpar os antigos)"><action name="Execute"><command>/usr/local/bin/zim-drivers</command></action></item>
 <item label="Bloquear tela"><action name="Execute"><command>/usr/local/bin/zim-bloquear</command></action></item>
 <item label="Papel de parede"><action name="Execute"><command>/usr/local/bin/zim-papel-de-parede</command></action></item>
 <item label="Reparar meu ZIM OS"><action name="Execute"><command>/usr/local/bin/zim-recuperar-abrir</command></action></item>

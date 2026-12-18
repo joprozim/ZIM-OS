@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+# Drivers do ZIM OS
+# O sistema vem com TODOS os drivers antigos (video, audio, Wi-Fi/rede,
+# processador) para funcionar em qualquer PC. Depois de instalado, esta
+# telinha mostra quais drivers estao EM USO neste computador e oferece
+# desinstalar os que nao sao usados, deixando so os que funcionam aqui.
+# Seguranca: driver em uso ou essencial NUNCA entra na lista de remocao,
+# e antes de remover o apt simula a operacao; se algo a mais fosse sair
+# junto, a remocao e cancelada com aviso.
+import os
+import subprocess
+import sys
+
+# pacote, nome amigavel, categoria, modulos do kernel, fabricantes PCI/USB
+# (codigo hexadecimal sem 0x), essencial (nunca oferecer remocao)
+CATALOGO = [
+    # Video
+    ("xserver-xorg-video-intel", "Video Intel (antigo e novo)", "Video", ["i915"], ["8086"], False),
+    ("xserver-xorg-video-amdgpu", "Video AMD Radeon (novo)", "Video", ["amdgpu"], ["1002"], False),
+    ("xserver-xorg-video-radeon", "Video AMD/ATI Radeon (antigo)", "Video", ["radeon"], ["1002"], False),
+    ("xserver-xorg-video-ati", "Video ATI (bem antigo)", "Video", ["radeon", "mach64", "r128"], ["1002"], False),
+    ("xserver-xorg-video-mach64", "Video ATI Mach64 (muito antigo)", "Video", [], ["1002"], False),
+    ("xserver-xorg-video-r128", "Video ATI Rage 128 (muito antigo)", "Video", [], ["1002"], False),
+    ("xserver-xorg-video-nouveau", "Video NVIDIA (driver livre)", "Video", ["nouveau"], ["10de"], False),
+    ("xserver-xorg-video-qxl", "Video de maquina virtual QXL/VirtualBox", "Video", ["qxl"], ["1b36"], False),
+    ("xserver-xorg-video-vmware", "Video de maquina virtual VMware", "Video", ["vmwgfx"], ["15ad"], False),
+    ("xserver-xorg-video-cirrus", "Video Cirrus (muito antigo)", "Video", ["cirrus"], ["1013"], False),
+    ("xserver-xorg-video-mga", "Video Matrox (antigo)", "Video", ["mgag200"], ["102b"], False),
+    ("xserver-xorg-video-neomagic", "Video NeoMagic (notebook antigo)", "Video", [], ["10c8"], False),
+    ("xserver-xorg-video-geode", "Video AMD Geode (antigo)", "Video", [], ["1022"], False),
+    ("xserver-xorg-video-glide", "Video 3dfx Glide (muito antigo)", "Video", [], ["121a"], False),
+    ("xserver-xorg-video-dummy", "Video virtual Dummy", "Video", [], [], False),
+    ("xserver-xorg-video-vesa", "Video generico VESA (reserva)", "Video", [], [], True),
+    ("xserver-xorg-video-fbdev", "Video generico fbdev (reserva)", "Video", [], [], True),
+    ("firmware-amd-graphics", "Firmware de video AMD/ATI", "Video", ["amdgpu", "radeon"], ["1002"], False),
+    ("firmware-nvidia-graphics", "Firmware de video NVIDIA", "Video", ["nouveau"], ["10de"], False),
+    ("firmware-intel-graphics", "Firmware de video Intel", "Video", ["i915"], ["8086"], False),
+    ("intel-media-va-driver", "Aceleracao de video Intel (novo)", "Video", ["i915"], ["8086"], False),
+    ("i965-va-driver", "Aceleracao de video Intel (antigo)", "Video", ["i915"], ["8086"], False),
+    ("mesa-va-drivers", "Aceleracao de video Mesa (geral)", "Video", [], [], True),
+    ("mesa-vdpau-drivers", "Aceleracao de video VDPAU (geral)", "Video", [], [], True),
+    # Audio
+    ("firmware-sof-signed", "Audio Intel moderno (SOF)", "Audio", ["snd_sof_pci_intel_tgl", "snd_sof_pci_intel_cnl", "snd_sof_pci_intel_apl", "snd_sof_pci"], ["8086"], False),
+    ("firmware-intel-sound", "Firmware de audio Intel", "Audio", ["snd_hda_intel", "snd_sof_pci"], ["8086"], False),
+    ("firmware-cirrus", "Audio Cirrus Logic", "Audio", ["snd_hda_intel"], ["1013"], False),
+    ("alsa-firmware-loaders", "Carregadores de firmware de audio antigo", "Audio", ["snd_hda_intel", "snd_emu10k1", "snd_ice1712"], [], False),
+    # Wi-Fi e rede
+    ("firmware-iwlwifi", "Wi-Fi Intel", "Wi-Fi/Rede", ["iwlwifi"], ["8086"], False),
+    ("firmware-ipw2x00", "Wi-Fi Intel (bem antigo)", "Wi-Fi/Rede", ["ipw2200", "ipw2100"], ["8086"], False),
+    ("firmware-realtek", "Rede e Wi-Fi Realtek", "Wi-Fi/Rede", ["r8169", "rtl8xxxu", "rtw88_pci", "rtw89_pci"], ["10ec"], False),
+    ("firmware-atheros", "Wi-Fi Atheros/Qualcomm", "Wi-Fi/Rede", ["ath9k", "ath10k_pci", "ath11k_pci", "ath5k"], ["168c", "17cb"], False),
+    ("firmware-brcm80211", "Wi-Fi Broadcom", "Wi-Fi/Rede", ["brcmfmac", "b43", "bcma"], ["14e4"], False),
+    ("firmware-mediatek", "Wi-Fi MediaTek/Ralink", "Wi-Fi/Rede", ["mt7921e", "mt76x0e", "rt2800pci", "rt61pci", "rt2500pci"], ["14c3", "1814"], False),
+    ("firmware-libertas", "Wi-Fi Marvell Libertas (antigo)", "Wi-Fi/Rede", ["libertas", "mwifiex_pcie"], ["11ab", "1286"], False),
+    ("firmware-ti-connectivity", "Wi-Fi Texas Instruments", "Wi-Fi/Rede", ["wl12xx", "wl18xx"], ["0451"], False),
+    ("firmware-zd1211", "Wi-Fi USB Zydas (antigo)", "Wi-Fi/Rede", ["zd1211rw"], ["0ace"], False),
+    ("atmel-firmware", "Wi-Fi USB Atmel (muito antigo)", "Wi-Fi/Rede", ["at76c50x_usb"], ["03eb"], False),
+    ("firmware-bnx2", "Rede Broadcom NetXtreme II (servidor antigo)", "Wi-Fi/Rede", ["bnx2"], ["14e4"], False),
+    ("firmware-bnx2x", "Rede Broadcom NetXtreme II 10G", "Wi-Fi/Rede", ["bnx2x"], ["14e4"], False),
+    ("firmware-qlogic", "Rede QLogic", "Wi-Fi/Rede", ["qla2xxx", "qed"], ["1077"], False),
+    ("firmware-netxen", "Rede NetXen (antigo)", "Wi-Fi/Rede", ["netxen_nic"], ["4040"], False),
+    ("firmware-myricom", "Rede Myricom", "Wi-Fi/Rede", ["myri10ge"], ["14c1"], False),
+    ("firmware-cavium", "Rede Cavium", "Wi-Fi/Rede", ["liquidio"], ["177d"], False),
+    ("firmware-netronome", "Rede Netronome", "Wi-Fi/Rede", ["nfp"], ["19ee"], False),
+    ("firmware-marvell-prestera", "Rede Marvell Prestera", "Wi-Fi/Rede", ["prestera"], ["11ab"], False),
+    ("firmware-samsung", "Firmware Samsung", "Wi-Fi/Rede", [], ["04e8"], False),
+    ("firmware-siano", "TV digital Siano (USB)", "Wi-Fi/Rede", ["smsusb"], ["187f"], False),
+    ("firmware-ivtv", "Placa de captura IVTV (antiga)", "Wi-Fi/Rede", ["ivtv"], ["4444"], False),
+    ("bluez-firmware", "Bluetooth (firmware antigo)", "Wi-Fi/Rede", ["btusb"], [], False),
+    # Processador e firmware geral
+    ("intel-microcode", "Atualizacoes do processador Intel", "Processador", [], ["cpu:intel"], False),
+    ("amd64-microcode", "Atualizacoes do processador AMD", "Processador", [], ["cpu:amd"], False),
+    ("firmware-intel-misc", "Firmware variado Intel", "Processador", [], ["8086"], False),
+    ("firmware-qcom-soc", "Firmware Qualcomm", "Processador", [], ["17cb"], False),
+    ("firmware-qcom-media", "Firmware de midia Qualcomm", "Processador", [], ["17cb"], False),
+    ("firmware-misc-nonfree", "Firmware variado (geral, fica por seguranca)", "Processador", [], [], True),
+    ("firmware-linux-free", "Firmware livre (geral, fica por seguranca)", "Processador", [], [], True),
+]
+
+
+def modulos_carregados():
+    try:
+        with open("/proc/modules") as arq:
+            return {linha.split()[0] for linha in arq if linha.split()}
+    except OSError:
+        return set()
+
+
+def fabricantes_presentes():
+    fabricantes = set()
+    for base, arquivo in (("/sys/bus/pci/devices", "vendor"),
+                          ("/sys/bus/usb/devices", "idVendor")):
+        try:
+            nomes = os.listdir(base)
+        except OSError:
+            continue
+        for nome in nomes:
+            try:
+                with open(os.path.join(base, nome, arquivo)) as arq:
+                    valor = arq.read().strip().lower().replace("0x", "")
+                if valor:
+                    fabricantes.add(valor)
+            except OSError:
+                continue
+    try:
+        with open("/proc/cpuinfo") as arq:
+            texto = arq.read()
+        if "GenuineIntel" in texto:
+            fabricantes.add("cpu:intel")
+        if "AuthenticAMD" in texto:
+            fabricantes.add("cpu:amd")
+    except OSError:
+        pass
+    return fabricantes
+
+
+def instalado(pacote):
+    resultado = subprocess.run(
+        ["dpkg-query", "-W", "-f=${Status}", pacote],
+        capture_output=True, text=True)
+    return "install ok installed" in resultado.stdout
+
+
+def tamanho_mb(pacote):
+    resultado = subprocess.run(
+        ["dpkg-query", "-W", "-f=${Installed-Size}", pacote],
+        capture_output=True, text=True)
+    try:
+        return int(resultado.stdout.strip() or 0) / 1024.0
+    except ValueError:
+        return 0.0
+
+
+def classificar(modulos=None, fabricantes=None, esta_instalado=None):
+    """Separa o catalogo em: em uso, pode tirar, essencial, nao instalado."""
+    if modulos is None:
+        modulos = modulos_carregados()
+    if fabricantes is None:
+        fabricantes = fabricantes_presentes()
+    if esta_instalado is None:
+        esta_instalado = instalado
+    em_uso, pode_tirar, essenciais = [], [], []
+    for pacote, nome, categoria, mods, fabs, essencial in CATALOGO:
+        if not esta_instalado(pacote):
+            continue
+        usando = bool(set(mods) & modulos) or bool(set(fabs) & fabricantes)
+        item = {"pacote": pacote, "nome": nome, "categoria": categoria}
+        if essencial:
+            essenciais.append(item)
+        elif usando:
+            em_uso.append(item)
+        else:
+            pode_tirar.append(item)
+    return em_uso, pode_tirar, essenciais
+
+
+def simulacao_segura(pacotes):
+    """Simula a remocao no apt. Se algo alem da lista fosse removido
+    junto, devolve a lista extra e a remocao deve ser cancelada."""
+    resultado = subprocess.run(
+        ["apt-get", "-s", "remove", "-y"] + pacotes,
+        capture_output=True, text=True)
+    extras = []
+    for linha in resultado.stdout.splitlines():
+        if linha.startswith("Remv "):
+            removido = linha.split()[1]
+            if removido not in pacotes:
+                extras.append(removido)
+    return extras
+
+
+def no_pendrive():
+    try:
+        with open("/proc/cmdline") as arq:
+            return "boot=live" in arq.read()
+    except OSError:
+        return False
+
+
+def zenity(argumentos):
+    return subprocess.run(["zenity"] + argumentos).returncode
+
+
+def mostrar():
+    em_uso, pode_tirar, essenciais = classificar()
+    linhas = []
+    for item in em_uso:
+        linhas += ["EM USO neste PC", item["nome"], item["categoria"]]
+    for item in essenciais:
+        linhas += ["FICA (essencial)", item["nome"], item["categoria"]]
+    for item in pode_tirar:
+        linhas += ["Nao usado aqui", item["nome"], item["categoria"]]
+    zenity(["--list", "--title=Drivers do ZIM OS", "--width=720", "--height=520",
+            "--text=O ZIM OS vem com todos os drivers antigos para funcionar "
+                   "em qualquer computador.\nAqui voce ve quais estao em uso "
+                   "neste PC e quais nao sao usados aqui.",
+            "--column=Situacao", "--column=Driver", "--column=Tipo"] + linhas)
+    if not pode_tirar:
+        zenity(["--info", "--title=Drivers do ZIM OS", "--width=460",
+                "--text=Nada para tirar: todos os drivers instalados "
+                       "estao em uso ou sao essenciais."])
+        return 0
+    if no_pendrive():
+        zenity(["--info", "--title=Drivers do ZIM OS", "--width=500",
+                "--text=Voce esta usando o ZIM OS pelo pendrive, entao "
+                       "nao precisa tirar nada agora.\n\nDepois de instalar "
+                       "no computador, abra Drivers no menu e a gente "
+                       "limpa os drivers que o seu PC nao usa, deixando "
+                       "so os que estao funcionando."])
+        return 0
+    total_mb = sum(tamanho_mb(item["pacote"]) for item in pode_tirar)
+    nomes = "\n".join("• " + item["nome"] for item in pode_tirar)
+    resposta = zenity([
+        "--question", "--title=Limpar drivers antigos?", "--width=560",
+        "--ok-label=Desinstalar os nao usados", "--cancel-label=Agora nao",
+        "--text=Estes %d drivers nao sao usados neste computador:\n\n%s\n\n"
+               "Desinstalar libera cerca de %.0f MB e deixa so os drivers "
+               "que estao funcionando aqui.\nDriver em uso e driver "
+               "essencial nunca sao removidos."
+               % (len(pode_tirar), nomes, total_mb)])
+    if resposta != 0:
+        return 0
+    pacotes = [item["pacote"] for item in pode_tirar]
+    extras = simulacao_segura(pacotes)
+    if extras:
+        zenity(["--warning", "--title=Drivers do ZIM OS", "--width=520",
+                "--text=Para nao quebrar nada, cancelei a limpeza: ela "
+                       "tambem removeria %s, que nao estava na lista.\n"
+                       "Nada foi desinstalado." % ", ".join(extras)])
+        return 0
+    subprocess.Popen(["xfce4-terminal", "-e",
+                      "/usr/local/bin/zim-drivers", "--remover"] + pacotes)
+    return 0
+
+
+def remover(pacotes):
+    print("=== Limpeza de drivers antigos do ZIM OS ===")
+    print("Vao ser desinstalados (nao usados neste PC):")
+    for pacote in pacotes:
+        print("  -", pacote)
+    print("Driver em uso e essencial nao entram nesta lista.")
+    extras = simulacao_segura(pacotes)
+    if extras:
+        print("CANCELADO por seguranca: tambem sairia", ", ".join(extras))
+        input("Aperte Enter para fechar...")
+        return 1
+    codigo = subprocess.run(
+        ["sudo", "apt-get", "remove", "-y"] + pacotes).returncode
+    if codigo == 0:
+        print("\nPronto! Ficaram so os drivers que funcionam neste PC.")
+    else:
+        print("\nAlgo deu errado e nada foi forcado. Codigo:", codigo)
+    input("Aperte Enter para fechar...")
+    return codigo
+
+
+def autoteste():
+    # PC ficticio: video Intel, Wi-Fi Realtek, processador Intel.
+    modulos = {"i915", "r8169", "snd_hda_intel"}
+    fabricantes = {"8086", "10ec", "cpu:intel"}
+    em_uso, pode_tirar, essenciais = classificar(
+        modulos, fabricantes, esta_instalado=lambda pacote: True)
+    pacotes_uso = {item["pacote"] for item in em_uso}
+    pacotes_tirar = {item["pacote"] for item in pode_tirar}
+    assert "xserver-xorg-video-intel" in pacotes_uso
+    assert "firmware-realtek" in pacotes_uso
+    assert "intel-microcode" in pacotes_uso
+    assert "xserver-xorg-video-nouveau" in pacotes_tirar
+    assert "firmware-brcm80211" in pacotes_tirar
+    assert "amd64-microcode" in pacotes_tirar
+    assert not (pacotes_uso & pacotes_tirar)
+    assert all(item["pacote"] not in pacotes_tirar for item in essenciais)
+    print("autoteste OK: em uso=%d pode tirar=%d essenciais=%d"
+          % (len(em_uso), len(pode_tirar), len(essenciais)))
+    return 0
+
+
+def main(argv):
+    if "--autoteste" in argv:
+        return autoteste()
+    if "--remover" in argv:
+        return remover(argv[argv.index("--remover") + 1:])
+    if "--lista" in argv:
+        em_uso, pode_tirar, essenciais = classificar()
+        for titulo, itens in (("EM USO", em_uso), ("ESSENCIAL", essenciais),
+                              ("NAO USADO", pode_tirar)):
+            print(titulo)
+            for item in itens:
+                print("  %s (%s)" % (item["nome"], item["pacote"]))
+        return 0
+    try:
+        return mostrar()
+    except Exception:
+        return main(["--lista"])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
