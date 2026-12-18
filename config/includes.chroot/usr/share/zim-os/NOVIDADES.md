@@ -10,6 +10,18 @@ quiser, aperta **Depois** e nada muda no seu computador.
 > com o dono do projeto. Se você achar algum problema, avise a gente
 > para arrumarmos.
 
+## Versão 2.2.1 — Correção da compilação (licença de drivers antigos)
+
+### Problema arrumado
+
+- **A compilação da ISO tinha falhado**: dois drivers bem antigos
+  (Wi-Fi Intel de 2004 e placa de TV antiga) pedem aceite da
+  licença do fabricante durante a instalação, e a compilação
+  automática não tem ninguém para apertar "aceito". Agora o aceite
+  já vem registrado na receita do sistema, a compilação passa e
+  **nenhum driver foi removido**: todos os drivers antigos
+  continuam dentro do sistema, como pedido.
+
 ## Versão 2.2 — Todos os drivers antigos + telinha para limpar
 
 ### O que chegou
