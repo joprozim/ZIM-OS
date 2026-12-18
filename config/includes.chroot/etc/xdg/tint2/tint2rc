@@ -1,7 +1,7 @@
 # ZIM OS - barrinha embaixo: menu, atalhos, janelas, rede/bateria, relogio
 panel_monitor = all
 panel_position = bottom center horizontal
-panel_size = 100% 42
+panel_size = 100% 44
 panel_margin = 0 0
 panel_padding = 6 4 6
 panel_background_id = 1
@@ -16,9 +16,9 @@ panel_tooltip = 1
 mouse_left = toggle_iconify
 mouse_middle = close
 mouse_right = toggle
-rounded = 0
+rounded = 10
 border_width = 1
-background_color = #101522 95
+background_color = #0d1626 92
 border_color = #263449 100
 background_color_hover = #172438 100
 border_color_hover = #35d9ff 100

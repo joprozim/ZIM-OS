@@ -10,6 +10,42 @@ quiser, aperta **Depois** e nada muda no seu computador.
 > com o dono do projeto. Se você achar algum problema, avise a gente
 > para arrumarmos.
 
+## Versão 2.1 — Correções do teste no pendrive
+
+O dono testou o ZIM OS num computador de verdade, pelo pendrive,
+e achou problemas. Esta versão arruma todos eles:
+
+### Problemas arrumados
+
+- **Menu de inicialização**: antes ele era feio, com moldura branca
+  e a opção de consertar aparecia **três vezes igual**. Agora o menu
+  é escuro com as cores do ZIM OS, em português, com três opções
+  uma vez cada: **Iniciar ZIM OS**, **Iniciar modo seguro** e
+  **Reparar meu ZIM OS (consertar sem formatar)**.
+- **Logo ao ligar**: antes só apareciam pontinhos carregando e a
+  logo não aparecia. Agora a logo do ZIM OS aparece grande na tela
+  enquanto o sistema carrega, sem linhas de comando.
+- **Janelas**: antes não dava para minimizar, maximizar nem fechar
+  os programas. Agora toda janela tem os botões **minimizar,
+  maximizar e fechar** visíveis no canto, igual ao que você conhece.
+- **Menu iniciar**: antes a tecla Windows abria o menu no meio da
+  tela. Agora ele abre no **canto inferior esquerdo**, colado na
+  barrinha, igual ao menu iniciar de verdade.
+- **Visual**: papéis de parede novos e mais bonitos, barrinha com
+  cantos arredondados, janelas e menus com o mesmo tema escuro e
+  ciano do ZIM OS, fonte mais bonita.
+- **Botão Instalar não abria nada**: clicar em Instalar ZIM OS
+  não abria o menu de opções. Arrumado: agora o instalador abre
+  de verdade, com as três opções (automático, do lado do Windows
+  e manual). Se algo der errado ao abrir, aparece um aviso com o
+  motivo, em vez de simplesmente não acontecer nada.
+- **Drivers de computador antigo**: entraram drivers de vídeo
+  Intel, AMD e NVIDIA antigos, firmware de Wi-Fi, rede e áudio de
+  PC antigo e atualizações do processador, para funcionar em mais
+  computadores. A ISO pode crescer um pouco por isso e pelo visual novo;
+  o importante é o sistema instalado rodar leve, usando pouca
+  memória e pouco processador, e isso continua igual.
+
 ## Versão 2.0 — Loja ZIM e atalhos iguais aos do Windows
 
 ### O que chegou

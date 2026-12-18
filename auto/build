@@ -77,10 +77,25 @@ chmod +x config/hooks/live/*.hook.chroot config/hooks/*.chroot 2>/dev/null || tr
 chmod +x config/includes.chroot/lib/live/config/* 2>/dev/null || true
 chmod +x config/includes.chroot/etc/skel/Desktop/*.desktop 2>/dev/null || true
 
-# Entrada "Reparar meu ZIM OS" no menu de inicializacao da ISO
-for _cfg in "$BOOT_DST"/live.cfg.in "$BOOT_DST"/menu.cfg "$BOOT_DST"/isolinux.cfg; do
-  if [ -f "$_cfg" ] && ! grep -q "zim.recuperar" "$_cfg"; then
-    cat >> "$_cfg" <<'ZIMEOF'
+# Menu de inicializacao da ISO (BIOS/isolinux + UEFI/GRUB):
+# bonito, em portugues, SEM opcoes duplicadas.
+# Antes a entrada Reparar era acrescentada em 3 arquivos que o
+# vesamenu inclui juntos, entao ela aparecia 3 vezes na tela.
+# Agora ela entra uma unica vez, no live.cfg.in.
+if [ -d "$BOOT_DST" ]; then
+  # Tira copias antigas da entrada Reparar de todos os arquivos
+  for _cfg in "$BOOT_DST"/*.cfg "$BOOT_DST"/*.cfg.in; do
+    [ -f "$_cfg" ] || continue
+    sed -i '/^label reparar$/,/^$/d' "$_cfg"
+  done
+  # Nomes claros em portugues nas opcoes que ja existem
+  for _cfg in "$BOOT_DST"/live.cfg.in "$BOOT_DST"/menu.cfg; do
+    [ -f "$_cfg" ] || continue
+    sed -i 's/menu label .*Live system.*/menu label Iniciar ZIM OS/; s/menu label .*Live .failsafe.*/menu label Iniciar modo seguro (se nao ligar normal)/; s/menu label .*failsafe.*/menu label Iniciar modo seguro (se nao ligar normal)/' "$_cfg"
+  done
+  # Uma unica entrada Reparar
+  if [ -f "$BOOT_DST/live.cfg.in" ]; then
+    cat >> "$BOOT_DST/live.cfg.in" <<'ZIMEOF'
 
 label reparar
   menu label Reparar meu ZIM OS (consertar sem formatar)
@@ -88,6 +103,44 @@ label reparar
   append initrd=/live/initrd.img boot=live components username=zim hostname=zim-os locales=pt_BR.UTF-8 keyboard-layouts=br quiet splash zim.recuperar=1
 ZIMEOF
   fi
+  # Visual do menu: fundo escuro do ZIM, sem moldura branca
+  if [ -f "$BOOT_DST/stdmenu.cfg" ]; then
+    sed -i '/^menu color/d; /^menu title/d; /^menu background/d; /^menu rows/d; /^menu tabmsg/d' "$BOOT_DST/stdmenu.cfg"
+    cat >> "$BOOT_DST/stdmenu.cfg" <<'ZIMEOF'
+menu title ZIM OS
+menu rows 8
+menu tabmsg Use as setas e aperte Enter
+menu color screen       37;40      #d7e6f7 #070d18 none
+menu color border       30;44      #12314a #070d18 none
+menu color title        1;36;44    #35d9ff #070d18 none
+menu color sel          7;37;44    #ffffff #155e7a none
+menu color unsel        37;44      #d7e6f7 #070d18 none
+menu color help         37;40      #8fb3cc #070d18 none
+menu color timeout_msg  37;40      #8fb3cc #070d18 none
+menu color timeout      1;36;40    #35d9ff #070d18 none
+menu color tabmsg       37;40      #8fb3cc #070d18 none
+ZIMEOF
+  fi
+fi
+# UEFI (GRUB): mesmas opcoes, uma vez cada, cores do ZIM
+for _gdir in config/bootloaders/grub-pc config/bootloaders/grub-efi; do
+  if [ -d /usr/share/live/build/bootloaders/$(basename $_gdir) ] && [ ! -d $_gdir ]; then
+    mkdir -p $_gdir && cp -a /usr/share/live/build/bootloaders/$(basename $_gdir)/. $_gdir/ 2>/dev/null || true
+  fi
+  for _cfg in $_gdir/grub.cfg $_gdir/config.cfg $_gdir/live.cfg.in; do
+    [ -f "$_cfg" ] || continue
+    sed -i 's/Live system/Iniciar ZIM OS/g; s/Live (failsafe)/Iniciar modo seguro/g; s/failsafe/modo seguro/g' "$_cfg"
+    if ! grep -q "zim.recuperar" "$_cfg" && grep -q "menuentry" "$_cfg"; then
+      cat >> "$_cfg" <<'ZIMEOF'
+menuentry "Reparar meu ZIM OS (consertar sem formatar)" {
+    linux /live/vmlinuz boot=live components username=zim hostname=zim-os locales=pt_BR.UTF-8 keyboard-layouts=br quiet splash zim.recuperar=1
+    initrd /live/initrd.img
+}
+set menu_color_normal=light-cyan/black
+set menu_color_highlight=white/blue
+ZIMEOF
+    fi
+  done
 done
 
 lb build noauto

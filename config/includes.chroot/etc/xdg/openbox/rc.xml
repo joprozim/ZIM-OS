@@ -1,10 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <openbox_config xmlns="http://openbox.org/3.4/rc">
+  <theme>
+    <name>ZIM</name>
+    <titleLayout>NLIMC</titleLayout>
+    <keepBorder>yes</keepBorder>
+    <animateIconify>yes</animateIconify>
+    <font place="ActiveWindow"><name>Cantarell</name><size>10</size><weight>bold</weight></font>
+    <font place="InactiveWindow"><name>Cantarell</name><size>10</size></font>
+    <font place="MenuHeader"><name>Cantarell</name><size>10</size><weight>bold</weight></font>
+    <font place="MenuItem"><name>Cantarell</name><size>10</size></font>
+    <font place="OnScreenDisplay"><name>Cantarell</name><size>11</size><weight>bold</weight></font>
+  </theme>
+  <focus><focusNew>yes</focusNew><followMouse>no</followMouse><focusLast>yes</focusLast><underMouse>no</underMouse><focusDelay>0</focusDelay><raiseOnFocus>no</raiseOnFocus></focus>
+  <placement><policy>Smart</policy><center>yes</center><monitor>Primary</monitor><primaryMonitor>1</primaryMonitor></placement>
+  <margins><top>0</top><bottom>46</bottom><left>0</left><right>0</right></margins>
   <keyboard>
     <!-- Atalhos iguais aos do Windows, para quem vem de la nao estranhar -->
     <!-- Tecla Windows (Super) sozinha: abre o menu iniciar -->
-    <keybind key="Super_L"><action name="Execute"><command>rofi -show drun -show-icons</command></action></keybind>
-    <keybind key="Super_R"><action name="Execute"><command>rofi -show drun -show-icons</command></action></keybind>
+    <keybind key="Super_L"><action name="Execute"><command>/usr/local/bin/zim-menu</command></action></keybind>
+    <keybind key="Super_R"><action name="Execute"><command>/usr/local/bin/zim-menu</command></action></keybind>
     <!-- Alt+Tab: troca de janela (Shift volta) -->
     <keybind key="A-Tab"><action name="NextWindow"><dialog>icons</dialog></action></keybind>
     <keybind key="A-S-Tab"><action name="PreviousWindow"><dialog>icons</dialog></action></keybind>

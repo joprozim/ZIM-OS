@@ -1,0 +1,9 @@
+#!/bin/sh
+# Abre o Reparar meu ZIM OS com acesso a tela (mesma correcao do instalador)
+export DISPLAY="${DISPLAY:-:0}"
+[ -n "${XAUTHORITY:-}" ] || export XAUTHORITY="$HOME/.Xauthority"
+command -v xhost >/dev/null 2>&1 && xhost +SI:localuser:root >/dev/null 2>&1
+exec xfce4-terminal --title="Reparar meu ZIM OS" -e sh -c '
+  sudo env DISPLAY="'"$DISPLAY"'" XAUTHORITY="'"$XAUTHORITY"'" HOME=/root /usr/local/bin/zim-recuperar
+  echo; echo "Aperte Enter para fechar esta janela."; read _
+'

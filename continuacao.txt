@@ -342,3 +342,21 @@ atalhos iguais aos do Windows (Alt+Tab, tecla Windows abre o menu).
     desconhecido retorna 2; sh -n captura/boas-vindas OK; XML do
     Openbox OK. Sem instalar pacote pesado aqui, sem tela grafica.
 [ ] Compilacao no GitHub e teste real no VirtualBox (aguardando).
+
+[x] 2.1 correcoes do teste no pendrive (Noob, PC real): menu boot
+    sem duplicar Reparar (antes entrava em 3 arquivos), cores ZIM
+    sem moldura branca, opcoes em portugues; Plymouth com logo
+    maior + plymouthd.conf Theme=zim + set-default-theme -R;
+    Openbox com tema ZIM declarado, titleLayout NLIMC e botoes
+    XBM minimizar/maximizar/fechar visiveis; menu iniciar no
+    canto (zim-menu, rofi location southwest); papeis de parede
+    novos, tint2 arredondado, GTK polido, fonte Cantarell,
+    icones Adwaita; drivers antigos (video intel/ati/nouveau/
+    fbdev/qxl, firmware-misc/sof/brcm, microcode).
+[x] 2.1 BUG instalador nao abria: sudo perdia DISPLAY/XAUTHORITY,
+    zenity nao abria. Novo zim-instalar-abrir (xhost root, sudo
+    env DISPLAY/XAUTHORITY, log ~/zim-instalador.log, aviso de
+    erro visivel) + zim-recuperar-abrir + sudoers NOPASSWD live.
+    Regra do Noob: ISO pode crescer; leve e o sistema rodando.
+[ ] Compilacao 2.1 e teste dele no pendrive (logo, botoes, menu
+    no canto, instalador abrindo, drivers no PC dele).

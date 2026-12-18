@@ -264,3 +264,17 @@ Atalhos iguais aos do Windows, para quem vem de lá não estranhar:
 
 > O ZIM OS foi criado com ajuda de inteligência artificial (IA),
 > junto com o dono do projeto.
+
+## Versão 2.1 — Correções do teste no pendrive
+
+Testado pelo dono num PC de verdade, pelo pendrive. Correções:
+menu de inicialização bonito e sem opções duplicadas, logo do
+ZIM OS aparecendo ao ligar, botões minimizar/maximizar/fechar
+nas janelas, menu iniciar no canto junto da barrinha, visual
+novo (papéis de parede, ícones, fonte, tema), drivers para
+hardware antigo e o botão **Instalar ZIM OS** abrindo de verdade
+com as três opções de instalação.
+
+A ISO pode crescer um pouco com drivers e visual; o importante
+é o sistema instalado rodar leve, com pouca RAM e pouco
+processador. Detalhes em [NOVIDADES.md](NOVIDADES.md).

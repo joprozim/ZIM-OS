@@ -2,7 +2,7 @@
 Type=Application
 Name=Instalar ZIM OS
 Comment=Instalar no disco
-Exec=xfce4-terminal -e sudo /usr/local/bin/zim-instalar
+Exec=/usr/local/bin/zim-instalar-abrir
 Icon=/usr/share/icons/zim/instalar.svg
 Terminal=false
 Categories=System;

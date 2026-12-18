@@ -2,7 +2,7 @@
 Type=Application
 Name=Reparar meu ZIM OS
 Comment=Consertar inicializacao e recuperar arquivos sem formatar
-Exec=xfce4-terminal -e sudo /usr/local/bin/zim-recuperar
+Exec=/usr/local/bin/zim-recuperar-abrir
 Icon=/usr/share/icons/zim/backup.svg
 Terminal=false
 Categories=System;

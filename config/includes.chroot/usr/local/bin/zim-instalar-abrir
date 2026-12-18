@@ -1,0 +1,33 @@
+#!/bin/sh
+# Abre o instalador do ZIM OS de verdade.
+# Correcao do bug do pendrive: clicar em Instalar nao abria nada,
+# porque o sudo perdia o acesso a tela (DISPLAY/XAUTHORITY) e a
+# janela do instalador nao conseguia aparecer.
+export DISPLAY="${DISPLAY:-:0}"
+[ -n "${XAUTHORITY:-}" ] || export XAUTHORITY="$HOME/.Xauthority"
+# Libera a tela para o usuario root abrir a janela do instalador
+command -v xhost >/dev/null 2>&1 && xhost +SI:localuser:root >/dev/null 2>&1
+LOG="$HOME/zim-instalador.log"
+echo "=== Abrindo instalador $(date) ===" >> "$LOG"
+if sudo -n true 2>/dev/null; then
+  sudo env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" HOME=/root \
+    /usr/local/bin/zim-instalar >>"$LOG" 2>&1
+  CODIGO=$?
+else
+  # Precisa de senha: abre terminal pedindo, sem fechar sozinho
+  xfce4-terminal --title="Instalar o ZIM OS" -e sh -c '
+    echo "Digite sua senha para abrir o instalador (no live: live)."
+    sudo env DISPLAY="'"$DISPLAY"'" XAUTHORITY="'"$XAUTHORITY"'" HOME=/root /usr/local/bin/zim-instalar
+    echo
+    echo "Instalador fechado. Aperte Enter para fechar esta janela."
+    read _
+  '
+  CODIGO=0
+fi
+if [ "$CODIGO" -ne 0 ]; then
+  zenity --error --title="Instalar o ZIM OS" --width=520 \
+    --text="O instalador nao conseguiu abrir (codigo $CODIGO).
+
+O motivo ficou guardado no arquivo zim-instalador.log na sua pasta pessoal. Mostre esse arquivo para a gente arrumar." 2>/dev/null || \
+  xfce4-terminal --title="Instalar o ZIM OS" -e sh -c "cat '$LOG'; echo; echo Aperte Enter para fechar.; read _"
+fi

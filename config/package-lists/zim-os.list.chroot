@@ -28,6 +28,7 @@ tint2
 rofi
 picom
 fonts-dejavu-core
+fonts-cantarell
 librsvg2-common
 lightdm
 lightdm-gtk-greeter
@@ -109,3 +110,23 @@ e2fsprogs
 # Loja ZIM + atalhos do Windows (Print Screen)
 # A loja e so a lista/interface: nada e baixado na ISO.
 scrot
+
+# Drivers para hardware antigo (teste no pendrive do Noob):
+# video Intel/AMD/NVIDIA antigos, generico e maquina virtual
+xserver-xorg-video-intel
+xserver-xorg-video-ati
+xserver-xorg-video-nouveau
+xserver-xorg-video-fbdev
+xserver-xorg-video-qxl
+# Firmware de rede/wifi/audio de PC antigo e microcodigo do processador
+firmware-misc-nonfree
+firmware-sof-signed
+firmware-brcm80211
+intel-microcode
+amd64-microcode
+
+# Visual bonito (referencia: Mint/Zorin/elementary - coerencia visual,
+# icones consistentes, tipografia boa). A ISO pode crescer um pouco;
+# leve tem que ser o sistema instalado rodando.
+adwaita-icon-theme
+x11-xserver-utils

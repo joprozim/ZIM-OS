@@ -1,12 +1,65 @@
+# Tema ZIM OS - janelas com botoes visiveis: minimizar, maximizar, fechar
 window.active.title.bg: flat solid
-window.active.title.bg.color: #101522
-window.active.label.text.color: #35d9ff
+window.active.title.bg.color: #14213a
+window.active.label.text.color: #f2f7ff
+window.active.label.bg: flat solid
+window.active.label.bg.color: #14213a
 window.inactive.title.bg: flat solid
-window.inactive.title.bg.color: #0b0f1a
-window.inactive.label.text.color: #8d9bb2
+window.inactive.title.bg.color: #0c1322
+window.inactive.label.text.color: #93a7c2
+window.inactive.label.bg: flat solid
+window.inactive.label.bg.color: #0c1322
+window.active.button.unpressed.bg: flat solid
+window.active.button.unpressed.bg.color: #1d2f4f
+window.active.button.unpressed.image.color: #eaf4ff
+window.active.button.hover.bg: flat solid
+window.active.button.hover.bg.color: #35d9ff
+window.active.button.hover.image.color: #06222e
+window.active.button.pressed.bg: flat solid
+window.active.button.pressed.bg.color: #0e9fd8
+window.active.button.pressed.image.color: #ffffff
+window.active.button.disabled.bg: flat solid
+window.active.button.disabled.bg.color: #14213a
+window.active.button.disabled.image.color: #43536b
+window.inactive.button.unpressed.bg: flat solid
+window.inactive.button.unpressed.bg.color: #16223a
+window.inactive.button.unpressed.image.color: #a9bcd6
+window.inactive.button.hover.bg: flat solid
+window.inactive.button.hover.bg.color: #35d9ff
+window.inactive.button.hover.image.color: #06222e
+window.inactive.button.pressed.bg: flat solid
+window.inactive.button.pressed.bg.color: #0e9fd8
+window.inactive.button.pressed.image.color: #ffffff
+window.active.border.color: #2b4a73
+window.inactive.border.color: #1a2942
+window.active.client.color: #2b4a73
+window.inactive.client.color: #1a2942
 border.width: 1
-window.active.border.color: #35d9ff
-menu.items.bg.color: #101522
-menu.items.text.color: #dce6f5
-menu.items.active.bg.color: #172438
-menu.items.active.text.color: #35d9ff
+padding.width: 8
+padding.height: 6
+window.handle.width: 4
+window.client.padding.width: 0
+window.client.padding.height: 0
+window.label.text.justify: left
+menu.title.bg: flat solid
+menu.title.bg.color: #14213a
+menu.title.text.color: #35d9ff
+menu.title.text.justify: left
+menu.items.bg: flat solid
+menu.items.bg.color: #101a2e
+menu.items.text.color: #e6f0fd
+menu.items.active.bg: flat solid
+menu.items.active.bg.color: #1d3a5f
+menu.items.active.text.color: #ffffff
+menu.items.disabled.text.color: #5b6f8c
+menu.border.color: #2b4a73
+menu.border.width: 1
+menu.separator.color: #263d5f
+menu.separator.width: 1
+menu.separator.padding.width: 8
+menu.separator.padding.height: 4
+osd.bg: flat solid
+osd.bg.color: #101a2e
+osd.label.text.color: #f2f7ff
+osd.border.color: #35d9ff
+osd.border.width: 1

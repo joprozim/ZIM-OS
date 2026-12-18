@@ -9,7 +9,11 @@
   font: "Cantarell 11";
 }
 window {
-  width: 720px;
+  width: 540px;
+  location: southwest;
+  anchor: southwest;
+  x-offset: 8px;
+  y-offset: -52px;
   border: 2px;
   border-color: @cyan;
   border-radius: 18px;

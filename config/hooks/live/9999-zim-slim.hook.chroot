@@ -17,11 +17,16 @@ systemctl enable nftables earlyoom || true
 # Se algo falhar, o boot continua normal (fallback seguro).
 if command -v plymouth-set-default-theme >/dev/null 2>&1; then
   if command -v rsvg-convert >/dev/null 2>&1; then
-    rsvg-convert -w 420 -h 180 /usr/share/plymouth/themes/zim/logo.svg -o /usr/share/plymouth/themes/zim/logo.png || true
+    rsvg-convert -w 640 -h 300 /usr/share/plymouth/themes/zim/logo.svg -o /usr/share/plymouth/themes/zim/logo.png || true
     rsvg-convert -w 14 -h 14 /usr/share/plymouth/themes/zim/dot.svg -o /usr/share/plymouth/themes/zim/dot.png || true
   fi
-  plymouth-set-default-theme zim || plymouth-set-default-theme spinner || true
-  update-initramfs -u || true
+  # Garante que a logo existe de verdade; sem ela o tema fica so
+  # com os pontinhos (foi o bug visto no teste do pendrive).
+  if [ ! -s /usr/share/plymouth/themes/zim/logo.png ]; then
+    echo "AVISO: logo.png do Plymouth nao foi gerada" >&2
+  fi
+  plymouth-set-default-theme -R zim || plymouth-set-default-theme zim || true
+  update-initramfs -u -k all || update-initramfs -u || true
 fi
 # Fundo do menu de inicializacao (GRUB) gerado do vetor da marca
 if command -v rsvg-convert >/dev/null 2>&1; then

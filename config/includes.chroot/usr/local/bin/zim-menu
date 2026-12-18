@@ -1,0 +1,4 @@
+#!/bin/sh
+# Menu iniciar do ZIM OS: abre no canto inferior esquerdo,
+# colado na barrinha, igual ao menu iniciar que o povo conhece.
+exec rofi -show drun -show-icons -location 7 -xoffset 8 -yoffset -52 -theme zim-gaming
